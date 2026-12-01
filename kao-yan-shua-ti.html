@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>考研刷题</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #f3f4f2;
+        --surface: #ffffff;
+        --surface-2: #eceee9;
+        --ink: #1d2530;
+        --muted: #5d6874;
+        --line: #d9ddd4;
+        --accent: #b3371f;
+        --accent-soft: #f9e9e4;
+        --accent-ink: #8f2a16;
+        --ok: #1c7a46;
+        --ok-soft: #e3f2e8;
+        --bad: #b3261e;
+        --bad-soft: #fae7e5;
+        --gold: #9a6b14;
+        --gold-soft: #f6ecd4;
+        --shadow: 0 1px 2px rgba(29,37,48,.06), 0 8px 24px rgba(29,37,48,.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #12161b;
+          --surface: #1b212a;
+          --surface-2: #232b36;
+          --ink: #e8ebee;
+          --muted: #9aa5b1;
+          --line: #333d49;
+          --accent: #e0684c;
+          --accent-soft: #3a2320;
+          --accent-ink: #f0957e;
+          --ok: #4cc07e;
+          --ok-soft: #173325;
+          --bad: #ef7d72;
+          --bad-soft: #3a201e;
+          --gold: #d9ab4a;
+          --gold-soft: #33290f;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+        }
+      }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 56px; }
+      h1, h2, h3 { font-family: "Noto Serif SC", "Songti SC", serif; line-height: 1.3; margin: 0; }
+      button { font: inherit; cursor: pointer; color: inherit; }
+      .hidden { display: none !important; }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 18px 2px 6px; }
+      .hero h1 { font-size: clamp(30px, 6vw, 44px); font-weight: 900; letter-spacing: .01em; }
+      .hero h1 .red { color: var(--accent); }
+      .hero p { color: var(--muted); margin: 10px 0 0; max-width: 34em; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .chip {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+        padding: 5px 12px; font-size: 13.5px; color: var(--muted);
+      }
+      .chip b { color: var(--ink); font-weight: 700; }
+
+      /* ---------- Panels ---------- */
+      .panel {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 20px; margin-top: 18px;
+      }
+      .panel > h2 { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+      .panel .hint { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+
+      .subj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+      .subj {
+        text-align: left; background: var(--surface-2); border: 2px solid transparent; border-radius: 10px;
+        padding: 13px 14px; min-height: 64px; transition: border-color .12s, background .12s;
+      }
+      .subj .s-name { font-weight: 700; font-size: 16.5px; display: block; }
+      .subj .s-meta { color: var(--muted); font-size: 13px; display: block; margin-top: 2px; }
+      .subj[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .subj[aria-pressed="true"] .s-meta { color: var(--accent-ink); }
+
+      .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+      .mode {
+        text-align: left; background: var(--surface-2); border: 2px solid transparent; border-radius: 10px;
+        padding: 13px 14px; min-height: 64px; transition: border-color .12s, background .12s;
+      }
+      .mode .m-name { font-weight: 700; font-size: 16.5px; display: block; }
+      .mode .m-meta { color: var(--muted); font-size: 13px; display: block; margin-top: 2px; }
+      .mode[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .mode[aria-pressed="true"] .m-meta { color: var(--accent-ink); }
+
+      .start-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
+      .btn {
+        border: 1px solid var(--line); background: var(--surface); border-radius: 10px;
+        padding: 10px 18px; font-weight: 700; min-height: 46px;
+      }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 17px; padding: 10px 28px; }
+      @media (prefers-color-scheme: dark) { .btn.primary { color: #18100d; } }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .btn.ghost { background: transparent; }
+      .start-note { color: var(--muted); font-size: 13.5px; }
+
+      .session-strip {
+        display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center;
+        margin-top: 18px; padding: 14px 18px; background: var(--surface);
+        border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+      }
+      .session-strip .stat { font-size: 14px; color: var(--muted); }
+      .session-strip .stat b { color: var(--ink); font-size: 17px; margin-right: 2px; }
+      .session-strip .spacer { flex: 1; }
+
+      /* ---------- Quiz ---------- */
+      .quiz-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+      .quiz-top .qcount { font-weight: 700; font-size: 17px; }
+      .tag {
+        font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+        background: var(--gold-soft); color: var(--gold);
+      }
+      .tag.subj-tag { background: var(--accent-soft); color: var(--accent-ink); }
+      .timer {
+        margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 16px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; min-height: 36px;
+        display: inline-flex; align-items: center;
+      }
+      .timer.low { color: var(--bad); border-color: var(--bad); }
+      .progress { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+      .progress > div { height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s ease; }
+
+      .qcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 22px 20px; margin-top: 16px; }
+      .passage {
+        background: var(--surface-2); border-radius: 10px; padding: 14px 16px; font-size: 15px;
+        margin-bottom: 16px; line-height: 1.75;
+      }
+      .stem { font-size: 18px; font-weight: 500; line-height: 1.7; }
+      .stem sup { font-size: .68em; }
+      .opts { display: grid; gap: 10px; margin-top: 18px; }
+      .opt {
+        display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%;
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 12px 14px; min-height: 52px; font-size: 16px; line-height: 1.55; transition: border-color .12s, background .12s;
+      }
+      .opt .letter {
+        flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line);
+        display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-top: 1px;
+      }
+      .opt:not(:disabled):hover { border-color: var(--accent); }
+      .opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+      .opt.picked .letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .opt.correct { border-color: var(--ok); background: var(--ok-soft); }
+      .opt.correct .letter { background: var(--ok); border-color: var(--ok); color: #fff; }
+      .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+      .opt.wrong .letter { background: var(--bad); border-color: var(--bad); color: #fff; }
+      .opt:disabled { cursor: default; opacity: 1; }
+
+      .explain {
+        margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 14px;
+      }
+      .explain .verdict { font-weight: 900; font-size: 16px; }
+      .explain .verdict.ok { color: var(--ok); }
+      .explain .verdict.bad { color: var(--bad); }
+      .explain p { margin: 6px 0 0; color: var(--ink); font-size: 15px; }
+      .explain .kp-line { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
+
+      .quiz-nav { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+      .quiz-nav .spacer { flex: 1; }
+
+      .sheet { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+      .sheet h3 { font-size: 14px; font-family: inherit; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+      .sheet-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+      .sheet-grid button {
+        width: 40px; height: 40px; border-radius: 9px; border: 1.5px solid var(--line);
+        background: var(--surface); font-weight: 700; font-size: 14px; padding: 0;
+      }
+      .sheet-grid button.done { background: var(--surface-2); border-color: var(--muted); }
+      .sheet-grid button.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+      .sheet-grid button.missed { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+      .sheet-grid button.now { outline: 2.5px solid var(--accent); outline-offset: 1px; }
+
+      /* ---------- Results / review ---------- */
+      .result-head { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+      .ring-wrap { position: relative; width: 128px; height: 128px; flex: 0 0 auto; }
+      .ring-wrap svg { transform: rotate(-90deg); }
+      .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .ring-center .big { font-size: 30px; font-weight: 900; font-family: "Noto Serif SC", serif; line-height: 1.1; }
+      .ring-center .small { font-size: 12.5px; color: var(--muted); }
+      .result-nums { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 26px; }
+      .result-nums .n b { font-size: 22px; display: block; line-height: 1.2; }
+      .result-nums .n span { font-size: 13px; color: var(--muted); }
+      .praise { font-size: 19px; font-weight: 700; font-family: "Noto Serif SC", serif; margin: 0 0 6px; }
+
+      .review-item { border-top: 1px solid var(--line); padding: 16px 0 4px; }
+      .review-item:first-of-type { border-top: none; }
+      .review-item .r-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+      .review-item .r-stem { font-weight: 500; }
+      .review-item .r-ans { font-size: 14.5px; margin-top: 6px; }
+      .review-item .r-ans .mine-bad { color: var(--bad); font-weight: 700; }
+      .review-item .r-ans .right-ans { color: var(--ok); font-weight: 700; }
+      .review-item .r-exp { color: var(--muted); font-size: 14.5px; margin-top: 4px; }
+      .badge { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+      .badge.ok { background: var(--ok-soft); color: var(--ok); }
+      .badge.bad { background: var(--bad-soft); color: var(--bad); }
+      .badge.skip { background: var(--surface-2); color: var(--muted); }
+
+      footer { margin-top: 34px; color: var(--muted); font-size: 13px; text-align: center; }
+      @media (max-width: 520px) {
+        .panel, .qcard { padding: 16px 14px; }
+        .stem { font-size: 16.5px; }
+        .result-nums { grid-template-columns: repeat(3, 1fr); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress > div, .opt, .subj, .mode { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ============ 首页 ============ -->
+      <section id="view-home">
+        <div class="hero">
+          <h1>一题一题，<span class="red">稳稳上岸</span></h1>
+          <p>数学、英语、政治、计算机（408）四科随身题库。选科目、选模式，答完立刻看解析，错题自动收进错题本，随时重练。</p>
+          <div class="chips">
+            <span class="chip">题库 <b id="chip-total">50</b> 题</span>
+            <span class="chip"><b>4</b> 个科目</span>
+            <span class="chip"><b>3</b> 种模式</span>
+            <span class="chip">每题附 <b>解析</b></span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>选科目</h2>
+          <p class="hint">选「全部科目」就是四科混合出题。</p>
+          <div class="subj-grid" id="subj-grid"></div>
+        </div>
+
+        <div class="panel">
+          <h2>选模式</h2>
+          <p class="hint">限时挑战按每题 60 秒计时，时间到自动交卷。</p>
+          <div class="mode-grid" id="mode-grid">
+            <button type="button" class="mode" data-mode="seq" aria-pressed="true">
+              <span class="m-name">顺序刷题</span>
+              <span class="m-meta">按题库顺序，一道一道吃透</span>
+            </button>
+            <button type="button" class="mode" data-mode="rand" aria-pressed="false">
+              <span class="m-name">随机抽题</span>
+              <span class="m-meta">打乱顺序抽 10 题，小测一把</span>
+            </button>
+            <button type="button" class="mode" data-mode="timed" aria-pressed="false">
+              <span class="m-name">限时挑战</span>
+              <span class="m-meta">随机 10 题，倒计时模拟考场</span>
+            </button>
+          </div>
+          <div class="start-row">
+            <button type="button" class="btn primary" id="btn-start">开始刷题</button>
+            <span class="start-note" id="start-note"></span>
+          </div>
+        </div>
+
+        <div class="session-strip">
+          <span class="stat">本次已答 <b id="stat-done">0</b> 题</span>
+          <span class="stat">正确率 <b id="stat-rate">—</b></span>
+          <span class="stat">错题本 <b id="stat-wrong">0</b> 题</span>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="btn-open-wrong">看错题本</button>
+        </div>
+      </section>
+
+      <!-- ============ 答题 ============ -->
+      <section id="view-quiz" class="hidden">
+        <div class="quiz-top">
+          <span class="qcount" id="q-count">第 1 / 10 题</span>
+          <span class="tag subj-tag" id="q-subj"></span>
+          <span class="tag" id="q-kp"></span>
+          <span class="timer" id="q-timer">00:00</span>
+          <button type="button" class="btn ghost" id="btn-quit">退出</button>
+        </div>
+        <div class="progress"><div id="q-progress" style="width:0%"></div></div>
+
+        <div class="qcard">
+          <div class="passage hidden" id="q-passage"></div>
+          <div class="stem" id="q-stem"></div>
+          <div class="opts" id="q-opts"></div>
+          <div class="explain hidden" id="q-explain">
+            <span class="verdict" id="q-verdict"></span>
+            <p id="q-exp-text"></p>
+            <p class="kp-line" id="q-kp-line"></p>
+          </div>
+        </div>
+
+        <div class="quiz-nav">
+          <button type="button" class="btn" id="btn-prev">上一题</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn primary" id="btn-next">下一题</button>
+        </div>
+
+        <div class="sheet">
+          <h3>答题卡（点题号可跳转）</h3>
+          <div class="sheet-grid" id="sheet-grid"></div>
+        </div>
+      </section>
+
+      <!-- ============ 结果 ============ -->
+      <section id="view-result" class="hidden">
+        <div class="panel">
+          <div class="result-head">
+            <div class="ring-wrap">
+              <svg width="128" height="128" viewBox="0 0 128 128">
+                <circle cx="64" cy="64" r="54" fill="none" stroke="var(--surface-2)" stroke-width="11"></circle>
+                <circle id="ring-arc" cx="64" cy="64" r="54" fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3"></circle>
+              </svg>
+              <div class="ring-center">
+                <span class="big" id="ring-score">0</span>
+                <span class="small">得分</span>
+              </div>
+            </div>
+            <div>
+              <p class="praise" id="result-praise"></p>
+              <div class="result-nums">
+                <div class="n"><b id="rn-right">0</b><span>答对</span></div>
+                <div class="n"><b id="rn-wrong">0</b><span>答错</span></div>
+                <div class="n"><b id="rn-time">0:00</b><span>用时</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="start-row">
+            <button type="button" class="btn primary" id="btn-again">再来一组</button>
+            <button type="button" class="btn" id="btn-retry-wrong">重练本组错题</button>
+            <button type="button" class="btn ghost" id="btn-result-home">回首页</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>逐题回顾</h2>
+          <p class="hint">答错的题已自动收进错题本。</p>
+          <div id="review-list"></div>
+        </div>
+      </section>
+
+      <!-- ============ 错题本 ============ -->
+      <section id="view-wrong" class="hidden">
+        <div class="panel">
+          <h2>错题本</h2>
+          <p class="hint" id="wrong-hint">本次使用中答错的题都在这里。重练答对后会自动移出错题本。</p>
+          <div class="start-row" style="margin-top:0">
+            <button type="button" class="btn primary" id="btn-practice-wrong">重练全部错题</button>
+            <button type="button" class="btn ghost" id="btn-wrong-home">回首页</button>
+          </div>
+          <div id="wrong-list"></div>
+        </div>
+      </section>
+
+      <footer>题库按考研大纲知识点编写，题型与难度对标考研真题，每题附参考解析，供日常巩固练习。</footer>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= 题库 ================= */
+      var SUBJECTS = [
+        { id: "math", name: "数学", meta: "高数 · 线代 · 概率" },
+        { id: "eng", name: "英语", meta: "词汇 · 语法 · 阅读" },
+        { id: "pol", name: "政治", meta: "马原 · 毛中特 · 史纲" },
+        { id: "cs", name: "计算机 408", meta: "数据结构 · 组成 · OS · 网络" }
+      ];
+      var QUESTIONS = [
+        /* ---------- 数学 ---------- */
+        { s:"math", kp:"极限与连续", q:"当 x → 0 时，极限 lim (e<sup>x</sup> − 1 − x) / x<sup>2</sup> 等于（ ）", o:["0","1/2","1","2"], a:1, e:"由泰勒展开 e<sup>x</sup> = 1 + x + x<sup>2</sup>/2 + o(x<sup>2</sup>)，分子 = x<sup>2</sup>/2 + o(x<sup>2</sup>)，与 x<sup>2</sup> 之比趋于 1/2。用两次洛必达法则也可得同样结果。" },
+        { s:"math", kp:"导数的应用", q:"函数 f(x) = x<sup>3</sup> − 3x + 2 的极小值点是（ ）", o:["x = −1","x = 0","x = 1","x = 2"], a:2, e:"f′(x) = 3x<sup>2</sup> − 3，驻点为 x = ±1；f″(1) = 6 > 0，故 x = 1 是极小值点，极小值为 f(1) = 0；x = −1 是极大值点。" },
+        { s:"math", kp:"定积分计算", q:"定积分 ∫<sub>0</sub><sup>1</sup> x·e<sup>x</sup> dx 等于（ ）", o:["0","1","e − 1","e"], a:1, e:"分部积分：∫ x·e<sup>x</sup> dx = (x − 1)e<sup>x</sup> + C。代入上下限得 0 − (−1) = 1。" },
+        { s:"math", kp:"常微分方程", q:"微分方程 y′ + y = e<sup>x</sup> 的通解是（ ）", o:["y = Ce<sup>−x</sup> + (1/2)e<sup>x</sup>","y = Ce<sup>x</sup> + (1/2)e<sup>−x</sup>","y = Ce<sup>−x</sup> + e<sup>x</sup>","y = Ce<sup>−x</sup> − (1/2)e<sup>x</sup>"], a:0, e:"齐次方程通解为 Ce<sup>−x</sup>；设特解 y* = Ae<sup>x</sup>，代入得 2A = 1，A = 1/2。故通解为 Ce<sup>−x</sup> + (1/2)e<sup>x</sup>。" },
+        { s:"math", kp:"多元函数微分", q:"二元函数 f(x, y) = x<sup>2</sup> + y<sup>2</sup> − 2x + 4y 的驻点是（ ）", o:["(0, 0)","(1, −2)","(−1, 2)","(2, −4)"], a:1, e:"令 f<sub>x</sub> = 2x − 2 = 0 得 x = 1；令 f<sub>y</sub> = 2y + 4 = 0 得 y = −2。驻点为 (1, −2)。" },
+        { s:"math", kp:"无穷级数", q:"p 级数 Σ<sub>n=1</sub><sup>∞</sup> 1/n<sup>p</sup> 收敛的充要条件是（ ）", o:["p > 0","p ≥ 1","p > 1","p < 1"], a:2, e:"p 级数在 p > 1 时收敛，p ≤ 1 时发散。这是常考结论，可用积分判别法证明。" },
+        { s:"math", kp:"特征值与特征向量", q:"矩阵 A 的第一行为 (2, 1)、第二行为 (1, 2)，则 A 的特征值是（ ）", o:["0 与 2","1 与 3","2 与 2","−1 与 3"], a:1, e:"|A − λE| = (2 − λ)<sup>2</sup> − 1 = 0，解得 λ = 1 或 λ = 3。验算：特征值之和 4 = tr(A)，之积 3 = |A|。" },
+        { s:"math", kp:"行列式", q:"二阶行列式（第一行 1、2，第二行 3、4）的值等于（ ）", o:["−2","2","10","−10"], a:0, e:"主对角线乘积减副对角线乘积：1×4 − 2×3 = −2。" },
+        { s:"math", kp:"事件的概率", q:"事件 A、B 相互独立，P(A) = 0.4，P(B) = 0.5，则 P(A ∪ B) 等于（ ）", o:["0.2","0.7","0.9","0.8"], a:1, e:"P(A ∪ B) = P(A) + P(B) − P(A)P(B) = 0.4 + 0.5 − 0.2 = 0.7。" },
+        { s:"math", kp:"正态分布", q:"设随机变量 X ~ N(0, 1)，则 P(|X| < 1) 约等于（ ）", o:["0.3413","0.5000","0.6826","0.9544"], a:2, e:"P(|X| < 1) = 2Φ(1) − 1 ≈ 2×0.8413 − 1 = 0.6826，即正态分布约 68.3% 的概率落在均值 ±1 个标准差内。" },
+        { s:"math", kp:"常见分布", q:"设 X 服从参数 λ = 2 的泊松分布，则 P(X = 0) 等于（ ）", o:["e<sup>−2</sup>","2e<sup>−2</sup>","1 − e<sup>−2</sup>","e<sup>2</sup>"], a:0, e:"泊松分布 P(X = k) = λ<sup>k</sup>e<sup>−λ</sup>/k!，取 k = 0 得 P(X = 0) = e<sup>−λ</sup> = e<sup>−2</sup>。" },
+        { s:"math", kp:"线性方程组", q:"设 A 为 3 阶矩阵，r(A) = 2，则齐次线性方程组 Ax = 0 的基础解系所含向量的个数为（ ）", o:["0","1","2","3"], a:1, e:"基础解系所含向量个数 = 未知量个数 − 系数矩阵的秩 = 3 − 2 = 1。" },
+        { s:"math", kp:"反常积分", q:"反常积分 ∫<sub>1</sub><sup>+∞</sup> 1/x<sup>2</sup> dx 等于（ ）", o:["发散","0","1","2"], a:2, e:"∫<sub>1</sub><sup>+∞</sup> x<sup>−2</sup> dx = [−x<sup>−1</sup>]<sub>1</sub><sup>+∞</sup> = 0 − (−1) = 1，积分收敛。一般地 ∫<sub>1</sub><sup>+∞</sup> 1/x<sup>p</sup> dx 在 p > 1 时收敛。" },
+        { s:"math", kp:"梯度", q:"函数 f(x, y) = x<sup>2</sup>y 在点 (1, 1) 处的梯度 grad f 等于（ ）", o:["(1, 2)","(2, 1)","(2, 2)","(1, 1)"], a:1, e:"f<sub>x</sub> = 2xy，在 (1,1) 处为 2；f<sub>y</sub> = x<sup>2</sup>，在 (1,1) 处为 1。故 grad f = (2, 1)。" },
+        /* ---------- 英语 ---------- */
+        { s:"eng", kp:"核心词汇", q:"His argument was so ______ that even his opponents were persuaded.", o:["cogent","vague","fragile","trivial"], a:0, e:"cogent 意为「有说服力的、令人信服的」。句意：他的论点如此有说服力，连反对者都被说服了。vague 含糊的；fragile 脆弱的；trivial 琐碎的。" },
+        { s:"eng", kp:"核心词汇", q:"The professor's lecture was so ______ that few students could follow it.", o:["lucid","abstruse","concise","vivid"], a:1, e:"abstruse 意为「深奥难懂的」，与后半句「很少有学生能跟上」呼应。lucid 清晰易懂的；concise 简明的；vivid 生动的。" },
+        { s:"eng", kp:"语法 · 介词", q:"______ the rain, the outdoor concert continued as planned.", o:["Despite","Although","Because","Unless"], a:0, e:"空格后是名词短语 the rain，需要介词 Despite（尽管）。Although、Unless 是连词，后接完整句子；Because 表原因，与「照常举行」的转折逻辑不符。" },
+        { s:"eng", kp:"语法 · 时态", q:"By this time tomorrow, we ______ the final exam.", o:["will finish","will have finished","have finished","finished"], a:1, e:"by + 将来时间点，表示「到那时已经完成」，用将来完成时 will have finished。" },
+        { s:"eng", kp:"语法 · 定语从句", q:"The book ______ I borrowed from the library is due next week.", o:["who","whom","which","what"], a:2, e:"先行词是物 the book，关系词在从句中作 borrowed 的宾语，用 which（也可省略或用 that）。who/whom 指人，what 不能引导定语从句。" },
+        { s:"eng", kp:"核心词汇", q:"Regular exercise can help ______ the risk of heart disease.", o:["reduce","refuse","replace","require"], a:0, e:"reduce the risk 降低风险，是固定搭配。句意：规律运动有助于降低患心脏病的风险。" },
+        { s:"eng", kp:"语法 · 主谓一致", q:"Neither the teacher nor the students ______ aware of the schedule change.", o:["was","were","is","has been"], a:1, e:"neither…nor… 连接主语时谓语遵循「就近原则」，与最近的 the students（复数）一致，用 were。" },
+        { s:"eng", kp:"形近词辨析", q:"The old factory has been ______ into a modern art gallery.", o:["transformed","transported","transferred","translated"], a:0, e:"transform…into… 把……改造成……。transport 运输；transfer 转移（物品、权利）；translate 翻译。四词形近，考研词汇题高频考点。" },
+        { s:"eng", kp:"阅读理解", p:"Memory research has repeatedly shown that spreading study sessions over time — known as spaced repetition — produces far more durable learning than cramming the same material into one long session. When information is revisited just as it begins to fade, the brain strengthens the memory trace with each successful retrieval.", q:"According to the passage, spaced repetition works better mainly because ______.", o:["it allows the brain to strengthen memory through repeated retrieval","it reduces the total time needed for study","it makes the material more interesting","it eliminates the need for further review"], a:0, e:"文中第二句明确指出：当信息在即将遗忘时被重新提取，大脑会随着每一次成功提取而强化记忆痕迹。B、C、D 在文中均无依据。" },
+        { s:"eng", kp:"阅读理解 · 词义猜测", p:"Memory research has repeatedly shown that spreading study sessions over time — known as spaced repetition — produces far more durable learning than cramming the same material into one long session.", q:"The word \"cramming\" in the passage most likely means ______.", o:["studying intensively in a short period of time","reviewing at regular intervals","forgetting information quickly","teaching others the material"], a:0, e:"cramming 与前文的 spreading…over time 形成对比，指「短时间内突击、填鸭式学习」，即我们常说的临时抱佛脚。" },
+        { s:"eng", kp:"词汇辨析", q:"Success in the postgraduate entrance exam depends less on talent than on ______ daily practice.", o:["occasional","consistent","reluctant","random"], a:1, e:"consistent 意为「持续的、始终如一的」。句意：考研成功与其说靠天赋，不如说靠日复一日的坚持练习。occasional 偶尔的；reluctant 不情愿的；random 随机的。" },
+        { s:"eng", kp:"核心词汇", q:"The university plans to ______ 200 outstanding graduates as teaching assistants this year.", o:["recruit","reject","retire","resign"], a:0, e:"recruit 意为「招募、招聘」。句意：学校计划今年招聘 200 名优秀毕业生担任助教。reject 拒绝；retire 退休；resign 辞职。" },
+        /* ---------- 政治 ---------- */
+        { s:"pol", kp:"马原 · 唯物辩证法", q:"唯物辩证法的实质和核心是（ ）", o:["对立统一规律","质量互变规律","否定之否定规律","普遍联系的观点"], a:0, e:"对立统一规律揭示了事物发展的源泉和动力，是唯物辩证法的实质和核心；质量互变规律揭示发展的状态和形式，否定之否定规律揭示发展的方向和道路。" },
+        { s:"pol", kp:"马原 · 认识论", q:"实践是检验真理的唯一标准，这主要是由（ ）", o:["真理的本性和实践的特点决定的","人的认识能力决定的","社会历史条件决定的","科学技术水平决定的"], a:0, e:"真理是主观与客观相符合，要检验这种符合只能通过既有主观属性、又能把主观与客观联系起来的实践。标准答案的表述就是「真理的本性和实践的特点」。" },
+        { s:"pol", kp:"马原 · 唯物史观", q:"社会存在决定社会意识，其中社会存在最主要、最根本的内容是（ ）", o:["地理环境","人口因素","物质资料的生产方式","政治上层建筑"], a:2, e:"地理环境和人口因素是社会存在的组成部分、人类社会生存和发展的必要条件，但起决定作用的是物质资料的生产方式。" },
+        { s:"pol", kp:"毛中特", q:"中国特色社会主义最本质的特征是（ ）", o:["人民当家作主","中国共产党领导","解放和发展生产力","实现共同富裕"], a:1, e:"「中国共产党领导是中国特色社会主义最本质的特征」是写入党章和宪法的重要论断，也是中国特色社会主义制度的最大优势。" },
+        { s:"pol", kp:"新思想", q:"新发展理念的内容是（ ）", o:["创新、协调、绿色、开放、共享","富强、民主、文明、和谐","自由、平等、公正、法治","爱国、敬业、诚信、友善"], a:0, e:"新发展理念即创新、协调、绿色、开放、共享。B、C、D 分别是社会主义核心价值观国家、社会、公民三个层面的内容，注意区分。" },
+        { s:"pol", kp:"新思想", q:"全面深化改革的总目标是（ ）", o:["完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化","全面建成社会主义现代化强国","实现全体人民共同富裕","建成富强民主文明和谐美丽的社会主义现代化强国"], a:0, e:"全面深化改革总目标是两句话：完善和发展中国特色社会主义制度（根本方向），推进国家治理体系和治理能力现代化（实现路径）。" },
+        { s:"pol", kp:"史纲", q:"标志着中国新民主主义革命开端的历史事件是（ ）", o:["辛亥革命","五四运动","中国共产党成立","南昌起义"], a:1, e:"1919 年五四运动是中国从旧民主主义革命向新民主主义革命转变的转折点，标志着新民主主义革命的开端。" },
+        { s:"pol", kp:"史纲", q:"遵义会议召开于（ ）", o:["1931 年","1935 年","1937 年","1945 年"], a:1, e:"1935 年 1 月遵义会议在长征途中召开，事实上确立了毛泽东在党中央和红军的领导地位，是党的历史上一个生死攸关的转折点。" },
+        { s:"pol", kp:"马原 · 政治经济学", q:"剩余价值的真正来源是（ ）", o:["商品流通领域","雇佣工人的剩余劳动","资本家的经营管理","科学技术的应用"], a:1, e:"流通领域不产生价值增殖。剩余价值是雇佣工人剩余劳动时间的凝结，来源于工人在生产过程中创造的、超过劳动力价值的那部分价值。" },
+        { s:"pol", kp:"马原 · 政治经济学", q:"货币在执行流通手段职能时，充当的是（ ）", o:["商品交换的媒介","衡量商品价值的尺度","贮藏手段","延期支付手段"], a:0, e:"货币的五种职能：价值尺度、流通手段、贮藏手段、支付手段、世界货币。其中价值尺度和流通手段是最基本的职能；流通手段即充当商品交换的媒介。" },
+        { s:"pol", kp:"新思想", q:"社会主义核心价值观中，属于国家层面价值目标的是（ ）", o:["富强、民主、文明、和谐","自由、平等、公正、法治","爱国、敬业、诚信、友善","和平、发展、合作、共赢"], a:0, e:"国家层面：富强、民主、文明、和谐；社会层面：自由、平等、公正、法治；公民个人层面：爱国、敬业、诚信、友善。D 是我国外交理念，不属于核心价值观。" },
+        { s:"pol", kp:"毛中特", q:"我国社会主义初级阶段的基本经济制度是（ ）", o:["公有制为主体、多种所有制经济共同发展","按劳分配为主体、多种分配方式并存","社会主义市场经济体制","人民代表大会制度"], a:0, e:"基本经济制度是公有制为主体、多种所有制经济共同发展。B 是分配制度，C 是经济体制，D 是根本政治制度，注意不要混淆。" },
+        /* ---------- 计算机 408 ---------- */
+        { s:"cs", kp:"数据结构 · 栈与队列", q:"栈的运算特点是（ ）", o:["先进先出","后进先出","随机存取","按优先级出队"], a:1, e:"栈是只允许在一端（栈顶）进行插入和删除的线性表，后进先出（LIFO）；先进先出（FIFO）是队列的特点。" },
+        { s:"cs", kp:"数据结构 · 二叉树", q:"一棵满二叉树的第 i 层（根结点为第 1 层）最多有（ ）个结点", o:["2<sup>i</sup>","2<sup>i−1</sup>","2i","2i − 1"], a:1, e:"满二叉树每一层都达到最大结点数：第 1 层 1 个、第 2 层 2 个、第 3 层 4 个，第 i 层最多 2<sup>i−1</sup> 个；深度为 h 的满二叉树共有 2<sup>h</sup> − 1 个结点。" },
+        { s:"cs", kp:"数据结构 · 二叉排序树", q:"对二叉排序树进行（ ）遍历，可以得到按关键字递增排列的序列", o:["先序","中序","后序","层次"], a:1, e:"二叉排序树的定义是左子树所有关键字小于根、右子树所有关键字大于根，中序遍历（左—根—右）正好输出递增序列。" },
+        { s:"cs", kp:"数据结构 · 排序", q:"快速排序在平均情况下的时间复杂度是（ ）", o:["O(n<sup>2</sup>)","O(n)","O(log n)","O(n log n)"], a:3, e:"快速排序平均时间复杂度为 O(n log n)，但在基本有序等最坏情况下退化为 O(n<sup>2</sup>)；其平均性能是内部排序中较优的，但不稳定。" },
+        { s:"cs", kp:"数据结构 · 图", q:"Dijkstra 算法可以求解的问题是（ ）", o:["最小生成树","单源最短路径","拓扑排序","关键路径"], a:1, e:"Dijkstra 算法求带权图中单个源点到其余各顶点的最短路径（要求边权非负）。最小生成树用 Prim 或 Kruskal 算法，拓扑排序针对 AOV 网，关键路径针对 AOE 网。" },
+        { s:"cs", kp:"组成原理 · 存储系统", q:"引入 Cache 的主要目的是（ ）", o:["扩大主存容量","解决 CPU 与主存之间的速度不匹配问题","提高外存的读写速度","实现虚拟存储器"], a:1, e:"CPU 速度远高于主存，Cache 依据程序访问的局部性原理，在 CPU 与主存之间起缓冲作用，缓解速度差距；扩大容量是虚拟存储器的目的。" },
+        { s:"cs", kp:"组成原理 · 性能指标", q:"某计算机主频为 2 GHz，则它的时钟周期为（ ）", o:["0.5 ns","5 ns","0.5 μs","2 ns"], a:0, e:"时钟周期 = 1 / 主频 = 1 / (2×10<sup>9</sup>) s = 0.5×10<sup>−9</sup> s = 0.5 ns。" },
+        { s:"cs", kp:"操作系统 · 死锁", q:"下列哪一项不是死锁产生的必要条件（ ）", o:["互斥条件","请求和保持条件","不可剥夺条件","资源有序分配条件"], a:3, e:"死锁的四个必要条件：互斥、请求和保持、不可剥夺、循环等待。「按序分配资源」恰恰是破坏循环等待条件、预防死锁的方法，而不是死锁的条件。" },
+        { s:"cs", kp:"操作系统 · 虚拟内存", q:"在页面置换算法中，FIFO（先进先出）算法可能出现的现象是（ ）", o:["抖动（颠簸）","Belady 异常","饥饿","死锁"], a:1, e:"FIFO 算法可能出现 Belady 异常：分配的物理块数增加，缺页率反而上升。LRU、OPT 等算法不会出现该现象。" },
+        { s:"cs", kp:"计算机网络 · 传输层", q:"TCP 建立连接的过程采用（ ）", o:["一次握手","两次握手","三次握手","四次握手"], a:2, e:"TCP 建立连接是三次握手（SYN、SYN+ACK、ACK），释放连接是四次挥手。三次握手可以确认双方的收发能力并同步初始序号，防止已失效的连接请求突然到达。" },
+        { s:"cs", kp:"计算机网络 · 应用层", q:"在 TCP/IP 体系中，负责将域名解析为 IP 地址的协议是（ ）", o:["DHCP","DNS","FTP","SMTP"], a:1, e:"DNS（域名系统）负责域名与 IP 地址之间的解析；DHCP 负责动态分配 IP 地址，FTP 负责文件传输，SMTP 负责发送电子邮件。" },
+        { s:"cs", kp:"计算机网络 · 应用层", q:"HTTP 协议默认使用的端口号是（ ）", o:["21","25","80","443"], a:2, e:"HTTP 默认端口 80，HTTPS 默认端口 443；21 是 FTP，25 是 SMTP。端口号是 408 网络部分的常考细节。" }
+      ];
+      QUESTIONS.forEach(function (q, i) { q.id = i; });
+      var LETTERS = ["A", "B", "C", "D"];
+      var subjName = {};
+      SUBJECTS.forEach(function (s) { subjName[s.id] = s.name; });
+      function countBySubj(id) { return QUESTIONS.filter(function (q) { return q.s === id; }).length; }
+
+      /* ================= 状态 ================= */
+      var selSubj = "all";
+      var selMode = "seq";
+      var session = { done: 0, right: 0, wrongIds: [] };   // 本次使用累计（错题本）
+      var run = null; // { ids:[], pos:0, answers:{qid:pickedIdx}, mode, limit, startedAt, elapsedBase }
+
+      /* ================= 工具 ================= */
+      function $(id) { return document.getElementById(id); }
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function fmtTime(sec) {
+        sec = Math.max(0, Math.round(sec));
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function show(view) {
+        ["home", "quiz", "result", "wrong"].forEach(function (v) {
+          $("view-" + v).classList.toggle("hidden", v !== view);
+        });
+        window.scrollTo(0, 0);
+      }
+
+      /* ================= 首页 ================= */
+      function buildHome() {
+        var grid = $("subj-grid");
+        grid.innerHTML = "";
+        var allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "subj";
+        allBtn.dataset.subj = "all";
+        allBtn.setAttribute("aria-pressed", selSubj === "all" ? "true" : "false");
+        allBtn.innerHTML = '<span class="s-name">全部科目</span><span class="s-meta">四科混合 · 共 ' + QUESTIONS.length + ' 题</span>';
+        allBtn.addEventListener("click", function () { selSubj = "all"; buildHome(); });
+        grid.appendChild(allBtn);
+        SUBJECTS.forEach(function (s) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "subj";
+          b.dataset.subj = s.id;
+          b.setAttribute("aria-pressed", selSubj === s.id ? "true" : "false");
+          b.innerHTML = '<span class="s-name">' + s.name + '</span><span class="s-meta">' + s.meta + ' · ' + countBySubj(s.id) + ' 题</span>';
+          b.addEventListener("click", function () { selSubj = s.id; buildHome(); });
+          grid.appendChild(b);
+        });
+        updateStartNote();
+        updateSessionStrip();
+      }
+      function poolIds() {
+        return QUESTIONS.filter(function (q) { return selSubj === "all" || q.s === selSubj; }).map(function (q) { return q.id; });
+      }
+      function updateStartNote() {
+        var n = poolIds().length;
+        var txt = selMode === "seq" ? "本组共 " + n + " 题，按顺序作答" :
+                  selMode === "rand" ? "从 " + n + " 题中随机抽 " + Math.min(10, n) + " 题" :
+                  "随机 " + Math.min(10, n) + " 题，限时 " + Math.min(10, n) + " 分钟";
+        $("start-note").textContent = txt;
+      }
+      function updateSessionStrip() {
+        $("stat-done").textContent = session.done;
+        $("stat-rate").textContent = session.done ? Math.round(session.right / session.done * 100) + "%" : "—";
+        $("stat-wrong").textContent = session.wrongIds.length;
+        $("btn-open-wrong").disabled = session.wrongIds.length === 0;
+      }
+      document.querySelectorAll("#mode-grid .mode").forEach(function (b) {
+        b.addEventListener("click", function () {
+          selMode = b.dataset.mode;
+          document.querySelectorAll("#mode-grid .mode").forEach(function (x) {
+            x.setAttribute("aria-pressed", x === b ? "true" : "false");
+          });
+          updateStartNote();
+        });
+      });
+      $("btn-start").addEventListener("click", function () { startRun(selMode, poolIds()); });
+      $("btn-open-wrong").addEventListener("click", openWrongBook);
+
+      /* ================= 开始一轮 ================= */
+      var timerInt = null;
+      function startRun(mode, ids) {
+        var queue;
+        if (mode === "seq") queue = ids.slice();
+        else queue = shuffle(ids).slice(0, Math.min(10, ids.length));
+        if (!queue.length) return;
+        run = {
+          ids: queue, pos: 0, answers: {}, mode: mode,
+          limit: mode === "timed" ? queue.length * 60 : 0,
+          startedAt: Date.now(), finished: false
+        };
+        show("quiz");
+        startTimer();
+        renderQuestion();
+      }
+      function startTimer() {
+        stopTimer();
+        timerInt = setInterval(tickTimer, 500);
+        tickTimer();
+      }
+      function stopTimer() { if (timerInt) { clearInterval(timerInt); timerInt = null; } }
+      function elapsedSec() { return run ? (Date.now() - run.startedAt) / 1000 : 0; }
+      function tickTimer() {
+        if (!run || run.finished) return;
+        var el = $("q-timer");
+        if (run.mode === "timed") {
+          var left = run.limit - elapsedSec();
+          el.textContent = "剩 " + fmtTime(left);
+          el.classList.toggle("low", left <= 60);
+          if (left <= 0) { finishRun(); }
+        } else {
+          el.textContent = fmtTime(elapsedSec());
+          el.classList.remove("low");
+        }
+      }
+
+      /* ================= 答题渲染 ================= */
+      function currentQ() { return QUESTIONS[run.ids[run.pos]]; }
+      function renderQuestion() {
+        var q = currentQ();
+        var total = run.ids.length;
+        $("q-count").textContent = "第 " + (run.pos + 1) + " / " + total + " 题";
+        $("q-subj").textContent = subjName[q.s];
+        $("q-kp").textContent = q.kp;
+        $("q-progress").style.width = ((run.pos) / total * 100) + "%";
+        var pas = $("q-passage");
+        if (q.p) { pas.textContent = q.p; pas.classList.remove("hidden"); }
+        else { pas.classList.add("hidden"); pas.textContent = ""; }
+        $("q-stem").innerHTML = q.q;
+        var picked = run.answers[q.id];
+        var answered = picked !== undefined;
+        var opts = $("q-opts");
+        opts.innerHTML = "";
+        q.o.forEach(function (text, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt";
+          b.innerHTML = '<span class="letter">' + LETTERS[i] + '</span><span>' + text + '</span>';
+          if (answered) {
+            b.disabled = true;
+            if (i === q.a) b.classList.add("correct");
+            else if (i === picked) b.classList.add("wrong");
+          }
+          b.addEventListener("click", function () { pickAnswer(i); });
+          opts.appendChild(b);
+        });
+        var exp = $("q-explain");
+        if (answered) {
+          exp.classList.remove("hidden");
+          var ok = picked === q.a;
+          var v = $("q-verdict");
+          v.textContent = ok ? "✓ 回答正确" : "✗ 回答错误，正确答案是 " + LETTERS[q.a];
+          v.className = "verdict " + (ok ? "ok" : "bad");
+          $("q-exp-text").innerHTML = q.e;
+          $("q-kp-line").textContent = "知识点：" + q.kp + " · " + subjName[q.s];
+        } else {
+          exp.classList.add("hidden");
+        }
+        $("btn-prev").disabled = run.pos === 0;
+        $("btn-next").textContent = run.pos === total - 1 ? "交卷看结果" : "下一题";
+        renderSheet();
+        tickTimer();
+      }
+      function pickAnswer(i) {
+        var q = currentQ();
+        if (run.answers[q.id] !== undefined) return;
+        run.answers[q.id] = i;
+        var ok = i === q.a;
+        session.done++;
+        if (ok) {
+          session.right++;
+          var wi = session.wrongIds.indexOf(q.id);
+          if (wi >= 0 && run.mode === "wrong") session.wrongIds.splice(wi, 1);
+        } else {
+          if (session.wrongIds.indexOf(q.id) < 0) session.wrongIds.push(q.id);
+        }
+        updateSessionStrip();
+        renderQuestion();
+      }
+      function renderSheet() {
+        var g = $("sheet-grid");
+        g.innerHTML = "";
+        run.ids.forEach(function (qid, idx) {
+          var q = QUESTIONS[qid];
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = idx + 1;
+          var picked = run.answers[qid];
+          if (picked !== undefined) {
+            b.classList.add("done");
+            b.classList.add(picked === q.a ? "right" : "missed");
+          }
+          if (idx === run.pos) b.classList.add("now");
+          b.setAttribute("aria-label", "跳到第 " + (idx + 1) + " 题");
+          b.addEventListener("click", function () { run.pos = idx; renderQuestion(); });
+          g.appendChild(b);
+        });
+      }
+      $("btn-prev").addEventListener("click", function () {
+        if (run.pos > 0) { run.pos--; renderQuestion(); }
+      });
+      $("btn-next").addEventListener("click", function () {
+        if (run.pos < run.ids.length - 1) { run.pos++; renderQuestion(); }
+        else finishRun();
+      });
+      $("btn-quit").addEventListener("click", function () {
+        stopTimer(); run = null; show("home"); buildHome();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (!run || $("view-quiz").classList.contains("hidden")) return;
+        var k = ev.key.toUpperCase();
+        var idx = LETTERS.indexOf(k);
+        if (idx >= 0 && idx < currentQ().o.length) { pickAnswer(idx); return; }
+        if (ev.key >= "1" && ev.key <= "4") { pickAnswer(Number(ev.key) - 1); return; }
+        if (ev.key === "Enter" && !(ev.target && ev.target.tagName === "BUTTON")) { $("btn-next").click(); }
+      });
+
+      /* ================= 交卷 / 结果 ================= */
+      function finishRun() {
+        if (!run || run.finished) return;
+        run.finished = true;
+        stopTimer();
+        var used = elapsedSec();
+        var right = 0, wrongList = [];
+        run.ids.forEach(function (qid) {
+          var q = QUESTIONS[qid];
+          if (run.answers[qid] === q.a) right++;
+          else wrongList.push(qid);
+        });
+        var total = run.ids.length;
+        var score = Math.round(right / total * 100);
+        $("ring-score").textContent = score;
+        $("ring-arc").style.strokeDashoffset = (339.3 * (1 - score / 100)).toFixed(1);
+        $("ring-arc").style.stroke = score >= 80 ? "var(--ok)" : score >= 60 ? "var(--gold)" : "var(--accent)";
+        $("result-praise").textContent =
+          score === 100 ? "全对！这一组稳了。" :
+          score >= 80 ? "状态不错，错题再过一遍就更稳。" :
+          score >= 60 ? "过半了，把解析看透，错题重练一遍。" :
+          "别慌，先看解析找薄弱知识点，再重练错题。";
+        $("rn-right").textContent = right;
+        $("rn-wrong").textContent = total - right;
+        $("rn-time").textContent = fmtTime(used);
+        $("btn-retry-wrong").disabled = wrongList.length === 0;
+        $("btn-retry-wrong").dataset.ids = wrongList.join(",");
+        /* 逐题回顾 */
+        var list = $("review-list");
+        list.innerHTML = "";
+        run.ids.forEach(function (qid, idx) {
+          list.appendChild(reviewItem(QUESTIONS[qid], idx + 1, run.answers[qid]));
+        });
+        show("result");
+      }
+      function reviewItem(q, num, picked) {
+        var div = document.createElement("div");
+        div.className = "review-item";
+        var badge, ansLine;
+        if (picked === undefined) {
+          badge = '<span class="badge skip">未作答</span>';
+          ansLine = '正确答案：<span class="right-ans">' + LETTERS[q.a] + ". " + q.o[q.a] + "</span>";
+        } else if (picked === q.a) {
+          badge = '<span class="badge ok">✓ 正确</span>';
+          ansLine = '你的答案：<span class="right-ans">' + LETTERS[picked] + ". " + q.o[picked] + "</span>";
+        } else {
+          badge = '<span class="badge bad">✗ 错误</span>';
+          ansLine = '你的答案：<span class="mine-bad">' + LETTERS[picked] + ". " + q.o[picked] + '</span>　正确答案：<span class="right-ans">' + LETTERS[q.a] + ". " + q.o[q.a] + "</span>";
+        }
+        div.innerHTML =
+          '<div class="r-head"><b>第 ' + num + ' 题</b>' + badge +
+          '<span class="tag subj-tag">' + subjName[q.s] + '</span><span class="tag">' + q.kp + '</span></div>' +
+          (q.p ? '<div class="passage">' + escapeHtml(q.p) + "</div>" : "") +
+          '<div class="r-stem">' + q.q + '</div>' +
+          '<div class="r-ans">' + ansLine + '</div>' +
+          '<div class="r-exp">解析：' + q.e + '</div>';
+        return div;
+      }
+      function escapeHtml(t) {
+        return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      $("btn-again").addEventListener("click", function () {
+        var mode = run ? run.mode : "rand";
+        if (mode === "wrong") { startRun("wrong", session.wrongIds.slice()); }
+        else startRun(mode, poolIds());
+      });
+      $("btn-retry-wrong").addEventListener("click", function () {
+        var ids = this.dataset.ids ? this.dataset.ids.split(",").map(Number) : [];
+        if (ids.length) startRun("wrong", ids);
+      });
+      $("btn-result-home").addEventListener("click", function () { run = null; show("home"); buildHome(); });
+
+      /* ================= 错题本 ================= */
+      function openWrongBook() {
+        var list = $("wrong-list");
+        list.innerHTML = "";
+        if (!session.wrongIds.length) {
+          $("wrong-hint").textContent = "暂时没有错题，继续保持。答错的题会自动收进这里。";
+        } else {
+          $("wrong-hint").textContent = "共 " + session.wrongIds.length + " 道错题。重练答对后会自动移出错题本。";
+        }
+        session.wrongIds.forEach(function (qid, i) {
+          list.appendChild(reviewItem(QUESTIONS[qid], i + 1, QUESTIONS[qid].a === 0 ? 1 : 0));
+        });
+        /* 错题本里展示的是「正确答案」，上面用占位 picked 渲染会标错，故直接重写每条的答案行 */
+        var items = list.querySelectorAll(".review-item");
+        session.wrongIds.forEach(function (qid, i) {
+          var q = QUESTIONS[qid];
+          var ans = items[i].querySelector(".r-ans");
+          if (ans) ans.innerHTML = '正确答案：<span class="right-ans">' + LETTERS[q.a] + ". " + q.o[q.a] + "</span>";
+          var bd = items[i].querySelector(".badge");
+          if (bd) { bd.className = "badge bad"; bd.textContent = "错题"; }
+        });
+        $("btn-practice-wrong").disabled = session.wrongIds.length === 0;
+        show("wrong");
+      }
+      $("btn-practice-wrong").addEventListener("click", function () {
+        if (session.wrongIds.length) startRun("wrong", session.wrongIds.slice());
+      });
+      $("btn-wrong-home").addEventListener("click", function () { show("home"); buildHome(); });
+
+      /* ================= 初始化 ================= */
+      $("chip-total").textContent = QUESTIONS.length;
+      buildHome();
+      show("home");
+    </script>
+  </body>
+</html>
