@@ -1,0 +1,1889 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>考研刷题</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #f3f3ed;
+        --surface: #ffffff;
+        --surface-2: #eef0e8;
+        --ink: #1d2b23;
+        --muted: #79827a;
+        --line: #e5e7dd;
+        --green: #176c50;
+        --green-dark: #0f5a40;
+        --green-soft: #e7f0e6;
+        --blue: #2f6fb2;
+        --blue-soft: #e9eef8;
+        --ok: #1c9d57;
+        --ok-soft: #e2f4ea;
+        --bad: #cf3a2a;
+        --bad-soft: #fdeae7;
+        --gold: #a97a0e;
+        --gold-soft: #f7ecd2;
+        --shadow: 0 1px 2px rgba(29,43,35,.04), 0 8px 24px rgba(29,43,35,.05);
+        --r-lg: 22px;
+        --r-md: 16px;
+      }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0; background: var(--bg); color: var(--ink);
+        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        font-size: 16px; line-height: 1.65;
+      }
+      .wrap { max-width: 640px; margin: 0 auto; padding: 10px 18px 110px; }
+      h1, h2, h3 { line-height: 1.3; margin: 0; }
+      button { font: inherit; cursor: pointer; color: inherit; }
+      button:focus-visible { outline: 2.5px solid var(--green); outline-offset: 2px; }
+      .hidden { display: none !important; }
+
+      .app-title { text-align: center; font-size: 25px; font-weight: 900; letter-spacing: .12em; padding: 14px 0 16px; }
+
+      /* ---------- 四格统计 ---------- */
+      .stat-strip {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+        box-shadow: var(--shadow); overflow: hidden;
+      }
+      .stat-cell { padding: 16px 14px 14px; }
+      .stat-cell + .stat-cell { border-left: 1px solid var(--line); }
+      .stat-cell .sc-label { font-size: 13px; color: var(--muted); display: block; }
+      .stat-cell .sc-num { font-size: 33px; font-weight: 900; line-height: 1.25; margin-top: 8px; }
+      .stat-cell .sc-num small { font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+      .stat-cell .sc-num.dash { color: var(--ink); }
+
+      /* ---------- 分区标题 ---------- */
+      .sec-head { display: flex; align-items: baseline; gap: 10px; margin: 30px 2px 14px; }
+      .sec-head h2 { font-size: 22px; font-weight: 900; }
+      .sec-head .sec-right { margin-left: auto; font-size: 14px; color: var(--muted); white-space: nowrap; }
+      .sec-head .sec-link { margin-left: auto; font-size: 16px; font-weight: 700; color: var(--green); background: none; border: none; padding: 4px 0; min-height: 0; white-space: nowrap; }
+
+      /* ---------- 科目卡 ---------- */
+      .subj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .subj-card {
+        text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+        box-shadow: var(--shadow); padding: 18px 18px 16px; width: 100%;
+      }
+      .subj-card:active { background: #fbfbf7; }
+      .subj-top { display: flex; align-items: center; gap: 6px; }
+      .subj-ico {
+        width: 56px; height: 56px; border-radius: 16px; flex: 0 0 auto;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 27px;
+      }
+      .subj-arrow { font-size: 22px; color: var(--ink); font-weight: 400; }
+      .subj-name { font-size: 21px; font-weight: 900; margin-top: 14px; }
+      .subj-meta { color: var(--muted); font-size: 13px; margin-top: 5px; line-height: 1.55; }
+      .subj-done { margin-top: 16px; font-size: 13.5px; color: var(--muted); }
+      .subj-done b { color: var(--ink); font-size: 15px; margin: 0 1px; }
+      .subj-prog { height: 6px; background: var(--surface-2); border-radius: 99px; margin-top: 8px; overflow: hidden; }
+      .subj-prog > div { height: 100%; border-radius: 99px; }
+
+      /* ---------- 最近练过 / 列表 ---------- */
+      .empty-card {
+        display: flex; gap: 16px; align-items: center;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+        box-shadow: var(--shadow); padding: 20px 18px;
+      }
+      .empty-ico {
+        width: 62px; height: 62px; border-radius: 16px; background: var(--surface-2); flex: 0 0 auto;
+        display: inline-flex; align-items: center; justify-content: center; color: #9aa294;
+      }
+      .empty-card p { margin: 0; color: #6d766d; font-size: 15px; line-height: 1.75; }
+      .rec-item {
+        display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+        box-shadow: var(--shadow); padding: 13px 15px; margin-top: 10px;
+      }
+      .rec-item .r-main { flex: 1; min-width: 0; }
+      .rec-item .r-stem { font-size: 14.5px; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .rec-item .r-meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+      .badge { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; flex: 0 0 auto; }
+      .badge.ok { background: var(--ok-soft); color: var(--ok); }
+      .badge.bad { background: var(--bad-soft); color: var(--bad); }
+      .badge.skip { background: var(--surface-2); color: var(--muted); }
+      .badge.view { background: var(--blue-soft); color: var(--blue); }
+
+      /* ---------- 通用面板 / 按钮 ---------- */
+      .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 18px; margin-top: 16px; }
+      .panel > h2 { font-size: 17px; font-weight: 900; }
+      .panel .hint { color: var(--muted); font-size: 13.5px; margin: 2px 0 12px; }
+      .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 9px 16px; font-weight: 700; min-height: 44px; }
+      .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+      .btn.primary:active { background: var(--green-dark); }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+      .back-btn { border: none; background: none; font-weight: 700; color: var(--muted); padding: 6px 0; min-height: 36px; font-size: 15px; }
+
+      /* ---------- 今日 ---------- */
+      .goal-card { border-radius: var(--r-lg); padding: 16px 18px; background: linear-gradient(120deg, #e6f2e6, #e9eef8); border: 1px solid #d8e6d8; }
+      .goal-top { display: flex; align-items: center; gap: 10px; }
+      .goal-top .g-label { font-weight: 900; font-size: 15.5px; }
+      .goal-top .g-num { margin-left: auto; font-size: 14px; color: #3c5346; }
+      .goal-top .g-num b { font-size: 21px; color: var(--green-dark); }
+      .goal-bar { height: 10px; background: rgba(255,255,255,.85); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+      .goal-bar > div { height: 100%; background: var(--green); border-radius: 99px; transition: width .3s ease; }
+      .goal-edit { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13.5px; color: #3c5346; flex-wrap: wrap; }
+      .goal-edit .stepper { display: inline-flex; align-items: center; gap: 2px; background: #fff; border: 1px solid #cfe0d2; border-radius: 999px; padding: 2px; }
+      .goal-edit .stepper button { width: 32px; height: 32px; min-height: 32px; border: none; border-radius: 50%; background: var(--surface-2); font-weight: 900; font-size: 16px; line-height: 1; padding: 0; }
+      .goal-edit .stepper .g-val { min-width: 58px; text-align: center; font-weight: 700; }
+      .goal-done { margin-left: auto; font-weight: 700; color: var(--green-dark); }
+      .streak-line { margin-top: 12px; font-size: 14.5px; font-weight: 700; color: #b35c14; }
+      .quick-grid { display: grid; gap: 10px; }
+      .quick {
+        display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-md);
+        padding: 13px 15px; min-height: 60px;
+      }
+      .quick .q-name { font-weight: 900; font-size: 16px; display: block; }
+      .quick .q-meta { color: var(--muted); font-size: 13px; display: block; }
+      .quick .q-go { margin-left: auto; color: var(--green); font-weight: 900; font-size: 18px; }
+
+      /* ---------- 年份列表 / 套题 ---------- */
+      .year-item {
+        display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+        box-shadow: var(--shadow); padding: 15px 16px; margin-top: 10px;
+      }
+      .year-item .y-year { font-size: 19px; font-weight: 900; }
+      .year-item .y-meta { color: var(--muted); font-size: 13px; display: block; }
+      .year-item .y-prog { flex: 0 0 86px; }
+      .year-item .y-prog .bar { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+      .year-item .y-prog .bar > div { height: 100%; border-radius: 99px; }
+      .year-item .y-prog span { font-size: 12px; color: var(--muted); }
+      .year-item .y-arrow { color: var(--muted); font-size: 19px; }
+      .comp-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .comp-chip { font-size: 13px; background: var(--surface-2); border-radius: 999px; padding: 4px 11px; color: #46524a; font-weight: 500; }
+      .mode-grid { display: grid; gap: 10px; }
+      .mode {
+        display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+        background: var(--surface); border: 2px solid var(--line); border-radius: var(--r-md);
+        padding: 12px 14px; min-height: 60px;
+      }
+      .mode .m-name { font-weight: 900; font-size: 16px; display: block; }
+      .mode .m-meta { color: var(--muted); font-size: 13px; display: block; }
+      .mode .m-check { margin-left: auto; font-weight: 900; color: var(--green); visibility: hidden; }
+      .mode[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); }
+      .mode[aria-pressed="true"] .m-check { visibility: visible; }
+      .start-big {
+        width: 100%; margin-top: 16px; min-height: 54px; border: none; border-radius: 999px;
+        background: var(--green); color: #fff; font-size: 18px; font-weight: 900; letter-spacing: .05em;
+        box-shadow: 0 10px 24px rgba(23,108,80,.3);
+      }
+      .start-big:active { background: var(--green-dark); }
+      .chap-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+      .chap { border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 13px; font-size: 13.5px; font-weight: 700; min-height: 36px; }
+      .chap small { color: var(--muted); font-weight: 500; margin-left: 3px; }
+
+      /* ---------- 答题 ---------- */
+      .quiz-top { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+      .quiz-top .qcount { font-weight: 900; font-size: 17px; }
+      .tag { font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); }
+      .tag.subj-tag { background: var(--green-soft); color: var(--green-dark); }
+      .timer { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 4px 11px; min-height: 34px; display: inline-flex; align-items: center; }
+      .timer.low { color: var(--bad); border-color: var(--bad); }
+      .quit-btn { border: none; background: none; color: var(--muted); font-weight: 700; padding: 6px 4px; min-height: 34px; }
+      .progress { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+      .progress > div { height: 100%; background: var(--green); border-radius: 99px; transition: width .25s ease; }
+      .qcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 20px 18px; margin-top: 14px; }
+      .passage { background: var(--surface-2); border-radius: 12px; padding: 13px 15px; font-size: 15px; margin-bottom: 16px; line-height: 1.75; white-space: pre-wrap; }
+      .stem { font-size: 17px; font-weight: 500; line-height: 1.7; }
+      .stem sup { font-size: .68em; }
+      .opts { display: grid; gap: 10px; margin-top: 18px; }
+      .opt {
+        display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%;
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-md);
+        padding: 12px 14px; min-height: 52px; font-size: 16px; line-height: 1.55;
+      }
+      .opt .letter { flex: 0 0 auto; width: 27px; height: 27px; border-radius: 50%; border: 1.5px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-top: 1px; background: var(--surface-2); }
+      .opt.picked { border-color: var(--green); background: var(--green-soft); }
+      .opt.picked .letter { background: var(--green); border-color: var(--green); color: #fff; }
+      .opt.correct { border-color: var(--ok); background: var(--ok-soft); }
+      .opt.correct .letter { background: var(--ok); border-color: var(--ok); color: #fff; }
+      .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+      .opt.wrong .letter { background: var(--bad); border-color: var(--bad); color: #fff; }
+      .opt:disabled { cursor: default; opacity: 1; }
+      .confirm-btn { width: 100%; margin-top: 14px; min-height: 50px; border: none; border-radius: 999px; background: var(--green); color: #fff; font-size: 16.5px; font-weight: 900; }
+      .confirm-btn:disabled { opacity: .4; }
+      .explain { margin-top: 16px; border-radius: var(--r-md); padding: 14px 15px; background: #fbfaf3; border: 1px solid #eee3c2; }
+      .explain .verdict { font-weight: 900; font-size: 16px; }
+      .explain .verdict.ok { color: var(--ok); }
+      .explain .verdict.bad { color: var(--bad); }
+      .explain p { margin: 6px 0 0; font-size: 15px; white-space: pre-wrap; }
+      .explain .kp-line { color: var(--muted); font-size: 13px; margin-top: 8px; white-space: normal; }
+      .refbox { margin-top: 16px; border-radius: var(--r-md); padding: 14px 15px; background: #f4f8f5; border: 1px solid #d3e4d6; }
+      .refbox h3 { font-size: 15px; font-weight: 900; color: var(--green-dark); margin-bottom: 6px; }
+      .refbox p { margin: 0; font-size: 15px; white-space: pre-wrap; }
+      .sheet { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 16px; box-shadow: var(--shadow); }
+      .sheet h3 { font-size: 13.5px; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+      .sheet-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+      .sheet-grid button { width: 38px; height: 38px; min-height: 38px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px; padding: 0; }
+      .sheet-grid button.done { background: var(--surface-2); }
+      .sheet-grid button.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+      .sheet-grid button.missed { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+      .sheet-grid button.seen { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+      .sheet-grid button.now { outline: 2.5px solid var(--green); outline-offset: 1px; }
+      .quiz-nav { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; align-items: center; margin: 16px -18px -110px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+      .quiz-nav .btn-prev { flex: 0 0 auto; min-height: 52px; border-radius: 999px; padding: 0 20px; }
+      .quiz-nav .btn-next { flex: 1; min-height: 52px; border: none; border-radius: 999px; background: var(--green); color: #fff; font-size: 17.5px; font-weight: 900; letter-spacing: .04em; box-shadow: 0 8px 20px rgba(23,108,80,.3); }
+      .quiz-nav .btn-next:active { background: var(--green-dark); }
+      .quiz-nav .btn-next.finish { background: #b35c14; box-shadow: 0 8px 20px rgba(179,92,20,.28); }
+
+      /* ---------- 结果 / 回顾 ---------- */
+      .result-head { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+      .ring-wrap { position: relative; width: 124px; height: 124px; flex: 0 0 auto; }
+      .ring-wrap svg { transform: rotate(-90deg); }
+      .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .ring-center .big { font-size: 30px; font-weight: 900; line-height: 1.1; }
+      .ring-center .small { font-size: 12.5px; color: var(--muted); }
+      .result-nums { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 24px; }
+      .result-nums .n b { font-size: 22px; display: block; line-height: 1.2; }
+      .result-nums .n span { font-size: 13px; color: var(--muted); }
+      .praise { font-size: 19px; font-weight: 900; margin: 0 0 6px; }
+      .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      .result-actions .btn.primary { flex: 1; min-height: 50px; border-radius: 999px; font-size: 16.5px; }
+      .review-item { border-top: 1px solid var(--line); padding: 16px 0 8px; }
+      .review-item:first-of-type { border-top: none; }
+      .review-item .r-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+      .review-item .r-stem { font-weight: 500; }
+      .review-item .r-ans { font-size: 14.5px; margin-top: 6px; }
+      .review-item .r-ans .mine-bad { color: var(--bad); font-weight: 700; }
+      .review-item .r-ans .right-ans { color: var(--ok); font-weight: 700; }
+      .review-item .r-exp { color: var(--muted); font-size: 14.5px; margin-top: 4px; white-space: pre-wrap; }
+      .review-item .r-remove { margin-left: auto; border: none; background: none; color: var(--muted); font-size: 13px; font-weight: 700; padding: 4px 6px; min-height: 30px; }
+
+      /* ---------- 记录 ---------- */
+      .subj-rate { margin-top: 12px; }
+      .subj-rate .sr-top { display: flex; font-size: 14px; }
+      .subj-rate .sr-top b { font-weight: 900; }
+      .subj-rate .sr-top span { margin-left: auto; color: var(--muted); }
+      .subj-rate .bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+      .subj-rate .bar > div { height: 100%; border-radius: 99px; }
+
+      /* ---------- 底部 tab ---------- */
+      .tabbar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+        background: rgba(255,255,255,.97); border-top: 1px solid var(--line);
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      }
+      .tabbar button {
+        border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 1px;
+        font-size: 13px; font-weight: 700; color: #8a918a; padding: 4px 0 2px; min-height: 52px;
+      }
+      .tabbar button.on { color: var(--green); }
+      .tabbar button svg { display: block; }
+
+      footer { margin-top: 34px; color: var(--muted); font-size: 12.5px; text-align: center; line-height: 1.7; }
+      @media (max-width: 400px) {
+        .stat-cell { padding: 13px 9px 11px; }
+        .stat-cell .sc-num { font-size: 27px; }
+        .subj-ico { width: 48px; height: 48px; font-size: 23px; }
+        .subj-name { font-size: 19px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress > div, .goal-bar > div { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" id="app-wrap">
+
+      <!-- ============ 题库（首页） ============ -->
+      <section id="tab-bank" class="tabpage">
+        <h1 class="app-title">考研刷题</h1>
+        <div class="stat-strip">
+          <div class="stat-cell"><span class="sc-label">累计已做</span><div class="sc-num" id="st-done">0<small>题</small></div></div>
+          <div class="stat-cell"><span class="sc-label">到期复习</span><div class="sc-num" id="st-due">0<small>题</small></div></div>
+          <div class="stat-cell"><span class="sc-label">客观正确率</span><div class="sc-num dash" id="st-rate">—</div></div>
+          <div class="stat-cell"><span class="sc-label">待巩固</span><div class="sc-num" id="st-weak">0<small>题</small></div></div>
+        </div>
+
+        <div class="sec-head"><h2>四科真题</h2><span class="sec-right">2017 — 2026 · 40 套</span></div>
+        <div class="subj-grid" id="subj-grid"></div>
+
+        <div class="sec-head"><h2>真题原文（PDF）</h2></div>
+        <div class="panel" style="margin-top:0">
+          <p class="hint" style="margin-bottom:10px">原卷与答案详解在公开合集里，点开就能看、能下载。</p>
+          <div class="quick-grid">
+            <a class="quick" href="https://chnragdoll.github.io/anki-pipeline/math/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+              <span><span class="q-name">数学一历年真题 PDF（1987—2026）</span><span class="q-meta">chnragdoll.github.io · 公开合集</span></span>
+              <span class="q-go">›</span>
+            </a>
+            <a class="quick" href="https://chnragdoll.github.io/anki-pipeline/cs408/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+              <span><span class="q-name">408 历年真题 PDF（2009—2026）</span><span class="q-meta">chnragdoll.github.io · 公开合集</span></span>
+              <span class="q-go">›</span>
+            </a>
+          </div>
+          <p style="color:var(--muted);font-size:12.5px;margin:12px 0 0">政治、英语一真题 PDF 在上面数学页底部的站内导航里。</p>
+        </div>
+
+        <div class="sec-head"><h2>最近练过</h2><button type="button" class="sec-link" id="btn-all-records">›&ensp;全部记录</button></div>
+        <div id="recent-list"></div>
+
+        <footer>本页题目为按考研大纲知识点编写的练习题，对标 2017—2026 年真题的题型结构与常考知识点，非历年真题原文，每道客观题附答案与解析，主观题附参考答案。<br />刷题记录、复习进度与打卡数据保存在本机浏览器中，清除浏览器数据会一并清除。</footer>
+      </section>
+
+      <!-- ============ 今日 ============ -->
+      <section id="tab-today" class="tabpage hidden">
+        <h1 class="app-title">考研刷题</h1>
+        <div class="goal-card">
+          <div class="goal-top">
+            <span class="g-label">今日目标</span>
+            <span class="g-num">已刷 <b id="goal-done">0</b> / <span id="goal-target">20</span> 题</span>
+          </div>
+          <div class="goal-bar"><div id="goal-bar-fill" style="width:0%"></div></div>
+          <div class="goal-edit">
+            <span>每日目标</span>
+            <span class="stepper">
+              <button type="button" id="goal-minus" aria-label="减少每日目标">−</button>
+              <span class="g-val" id="goal-val">20 题</span>
+              <button type="button" id="goal-plus" aria-label="增加每日目标">+</button>
+            </span>
+            <span class="goal-done" id="goal-done-tip"></span>
+          </div>
+          <p class="streak-line" id="streak-line"></p>
+        </div>
+
+        <div class="sec-head"><h2>当日新题</h2><span class="sec-right" id="daily-date"></span></div>
+        <div class="quick-grid">
+          <button type="button" class="quick" id="btn-daily">
+            <span><span class="q-name">今日新题 · 5 道</span><span class="q-meta" id="daily-meta">从没做过的题里精选，四科混合</span></span>
+            <span class="q-go">›</span>
+          </button>
+        </div>
+
+        <div class="sec-head"><h2>快速开始</h2></div>
+        <div class="quick-grid">
+          <button type="button" class="quick" data-quick="seq">
+            <span><span class="q-name">顺序刷题</span><span class="q-meta">四科全题库按顺序，一道一道吃透</span></span>
+            <span class="q-go">›</span>
+          </button>
+          <button type="button" class="quick" data-quick="rand">
+            <span><span class="q-name">随机抽题</span><span class="q-meta">四科混合随机抽 10 道客观题小测</span></span>
+            <span class="q-go">›</span>
+          </button>
+          <button type="button" class="quick" data-quick="timed">
+            <span><span class="q-name">限时挑战</span><span class="q-meta">随机 10 题，每题 60 秒，模拟考场</span></span>
+            <span class="q-go">›</span>
+          </button>
+          <button type="button" class="quick" id="btn-quick-wrong">
+            <span><span class="q-name">错题重练</span><span class="q-meta" id="quick-wrong-meta">暂无错题</span></span>
+            <span class="q-go">›</span>
+          </button>
+        </div>
+
+        <div class="panel">
+          <h2>按章节练</h2>
+          <p class="hint">选一科，再点章节，只刷这个章节的题。</p>
+          <div class="chap-row" id="today-subj-row"></div>
+          <div class="chap-row" id="today-chap-row" style="margin-top:10px"></div>
+          <button type="button" class="start-big" id="btn-chap-start">开始章节练习</button>
+        </div>
+      </section>
+
+      <!-- ============ 复习 ============ -->
+      <section id="tab-review" class="tabpage hidden">
+        <h1 class="app-title">考研刷题</h1>
+        <div class="panel" style="margin-top:2px">
+          <h2>到期复习</h2>
+          <p class="hint">答错的题会按艾宾浩斯间隔（1、2、4、7、15、30 天）自动安排复习；到期后出现在这里，复习答对会拉长下次间隔，全部走完即掌握。</p>
+          <p id="due-summary" style="font-weight:900;font-size:17px;margin:4px 0 10px"></p>
+          <button type="button" class="btn primary" id="btn-start-due" style="width:100%;min-height:50px;border-radius:999px">开始到期复习</button>
+          <div id="due-list"></div>
+        </div>
+        <div class="panel">
+          <h2>待巩固清单</h2>
+          <p class="hint" id="weak-hint"></p>
+          <button type="button" class="btn primary" id="btn-start-weak" style="width:100%;min-height:50px;border-radius:999px">重练待巩固题目</button>
+          <div id="weak-list"></div>
+        </div>
+      </section>
+
+      <!-- ============ 记录 ============ -->
+      <section id="tab-records" class="tabpage hidden">
+        <h1 class="app-title">考研刷题</h1>
+        <div class="stat-strip">
+          <div class="stat-cell"><span class="sc-label">累计已做</span><div class="sc-num" id="rc-done">0<small>题</small></div></div>
+          <div class="stat-cell"><span class="sc-label">客观作答</span><div class="sc-num" id="rc-obj">0<small>次</small></div></div>
+          <div class="stat-cell"><span class="sc-label">客观正确率</span><div class="sc-num dash" id="rc-rate">—</div></div>
+          <div class="stat-cell"><span class="sc-label">连续打卡</span><div class="sc-num" id="rc-streak">0<small>天</small></div></div>
+        </div>
+        <div class="panel">
+          <h2>各科正确率</h2>
+          <p class="hint">只统计客观题（单选 / 多选 / 填空形式），主观题不计入。</p>
+          <div id="subj-rates"></div>
+        </div>
+        <div class="sec-head"><h2>全部记录</h2><span class="sec-right" id="records-count"></span></div>
+        <div id="records-list"></div>
+      </section>
+
+      <!-- ============ 年份列表 ============ -->
+      <section id="view-years" class="hidden">
+        <button type="button" class="back-btn" id="btn-years-back">‹ 返回题库</button>
+        <h1 style="font-size:24px;font-weight:900" id="years-title"></h1>
+        <p style="color:var(--muted);font-size:14px;margin:4px 0 2px" id="years-meta"></p>
+        <div id="years-list"></div>
+        <div class="panel">
+          <h2>按章节练这一科</h2>
+          <p class="hint">不限年份，只刷选中章节。</p>
+          <div class="chap-row" id="years-chap-row"></div>
+          <button type="button" class="start-big" id="btn-years-chap-start">开始章节练习</button>
+        </div>
+      </section>
+
+      <!-- ============ 套题详情 ============ -->
+      <section id="view-set" class="hidden">
+        <button type="button" class="back-btn" id="btn-set-back">‹ 返回年份列表</button>
+        <h1 style="font-size:24px;font-weight:900" id="set-title"></h1>
+        <div class="comp-row" id="set-comp"></div>
+        <p style="color:var(--muted);font-size:14px;margin:10px 0 0" id="set-progress"></p>
+        <div class="panel">
+          <h2>选模式</h2>
+          <p class="hint">限时挑战只抽客观题，按每题 60 秒计时；整套顺序刷包含主观题。</p>
+          <div class="mode-grid" id="set-mode-grid">
+            <button type="button" class="mode" data-mode="seq" aria-pressed="true">
+              <span><span class="m-name">整套顺序刷</span><span class="m-meta">按试卷顺序做完整套，含主观题</span></span><span class="m-check">✓</span>
+            </button>
+            <button type="button" class="mode" data-mode="rand" aria-pressed="false">
+              <span><span class="m-name">随机抽题</span><span class="m-meta">本套内随机抽 10 道客观题</span></span><span class="m-check">✓</span>
+            </button>
+            <button type="button" class="mode" data-mode="timed" aria-pressed="false">
+              <span><span class="m-name">限时挑战</span><span class="m-meta">随机 10 道客观题，倒计时</span></span><span class="m-check">✓</span>
+            </button>
+          </div>
+          <button type="button" class="start-big" id="btn-set-start">开始做题</button>
+        </div>
+      </section>
+
+      <!-- ============ 答题 ============ -->
+      <section id="view-quiz" class="hidden">
+        <div class="quiz-top">
+          <span class="qcount" id="q-count">第 1 / 10 题</span>
+          <span class="tag subj-tag" id="q-subj"></span>
+          <span class="tag" id="q-kp"></span>
+          <span class="timer" id="q-timer">00:00</span>
+          <button type="button" class="quit-btn" id="btn-quit">退出</button>
+        </div>
+        <div class="progress"><div id="q-progress" style="width:0%"></div></div>
+        <div class="qcard">
+          <div class="passage hidden" id="q-passage"></div>
+          <div class="stem" id="q-stem"></div>
+          <div class="opts" id="q-opts"></div>
+          <button type="button" class="confirm-btn hidden" id="btn-confirm">确认答案</button>
+          <div id="q-sub-area" class="hidden">
+            <button type="button" class="confirm-btn" id="btn-show-ref">查看参考答案</button>
+            <div class="refbox hidden" id="q-refbox"><h3>参考答案</h3><p id="q-ref-text"></p></div>
+          </div>
+          <div class="explain hidden" id="q-explain">
+            <span class="verdict" id="q-verdict"></span>
+            <p id="q-exp-text"></p>
+            <p class="kp-line" id="q-kp-line"></p>
+          </div>
+        </div>
+        <div class="sheet">
+          <h3>答题卡（点题号可跳转）</h3>
+          <div class="sheet-grid" id="sheet-grid"></div>
+        </div>
+        <div class="quiz-nav">
+          <button type="button" class="btn btn-prev" id="btn-prev">上一题</button>
+          <button type="button" class="btn-next" id="btn-next">下一题</button>
+        </div>
+      </section>
+
+      <!-- ============ 结果 ============ -->
+      <section id="view-result" class="hidden">
+        <div class="panel" style="margin-top:2px">
+          <div class="result-head">
+            <div class="ring-wrap">
+              <svg width="124" height="124" viewBox="0 0 128 128">
+                <circle cx="64" cy="64" r="54" fill="none" stroke="var(--surface-2)" stroke-width="11"></circle>
+                <circle id="ring-arc" cx="64" cy="64" r="54" fill="none" stroke="var(--green)" stroke-width="11" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3"></circle>
+              </svg>
+              <div class="ring-center"><span class="big" id="ring-score">0</span><span class="small">客观得分</span></div>
+            </div>
+            <div>
+              <p class="praise" id="result-praise"></p>
+              <div class="result-nums">
+                <div class="n"><b id="rn-right">0</b><span>答对</span></div>
+                <div class="n"><b id="rn-wrong">0</b><span>答错</span></div>
+                <div class="n"><b id="rn-time">0:00</b><span>用时</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn primary" id="btn-again">再来一组</button>
+            <button type="button" class="btn" id="btn-retry-wrong">重练本组错题</button>
+            <button type="button" class="btn ghost" id="btn-result-home">回题库</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>逐题回顾</h2>
+          <p class="hint">答错的客观题已自动收进待巩固清单，并按艾宾浩斯间隔安排复习。</p>
+          <div id="review-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ 底部 tab ============ -->
+    <nav class="tabbar" id="tabbar">
+      <button type="button" data-tab="today">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+        今日
+      </button>
+      <button type="button" data-tab="bank" class="on">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.7-1.3-3.9-2-6.5-2H3v14h2.5c2.6 0 4.8.7 6.5 2 1.7-1.3 3.9-2 6.5-2H21V4h-2.5C15.9 4 13.7 4.7 12 6z"/><path d="M12 6v14"/></svg>
+        题库
+      </button>
+      <button type="button" data-tab="review">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a4.5 4.5 0 0 1 4.5-4.5H21"/><path d="M7 21.5 3 17.5l4-4"/><path d="M21 11.5v1A4.5 4.5 0 0 1 16.5 17H3"/></svg>
+        复习
+      </button>
+      <button type="button" data-tab="records">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>
+        记录
+      </button>
+    </nav>
+
+    <script>
+      "use strict";
+      /* ================= 工具：可复现随机（保证每次打开组卷一致，记录不串） ================= */
+      function hashStr(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+      function mulberry32(seed) {
+        var t = seed >>> 0;
+        return function () {
+          t += 0x6D2B79F5;
+          var r = Math.imul(t ^ (t >>> 15), 1 | t);
+          r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+          return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function rngPick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+      function rngShuffle(rng, arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+      }
+      function fmtNum(x) {
+        if (Math.abs(x - Math.round(x)) < 1e-9) return String(Math.round(x));
+        return String(Math.round(x * 1000) / 1000);
+      }
+      /* 由正确答案与干扰项构造选项（去重、补足 4 个、随机排序），返回 {o, a} */
+      function mkOpts(rng, correct, distractors, extras) {
+        var seen = {}, list = [];
+        [correct].concat(distractors || []).concat(extras || []).forEach(function (v) {
+          var k = String(v);
+          if (!seen[k]) { seen[k] = 1; list.push(v); }
+        });
+        var pool = ["0", "1", "−1", "2", "1/2", "3", "4", "以上都不对"];
+        var pi = 0;
+        while (list.length < 4 && pi < pool.length) { if (!seen[pool[pi]]) { seen[pool[pi]] = 1; list.push(pool[pi]); } pi++; }
+        list = list.slice(0, 4);
+        var order = rngShuffle(rng, list.map(function (_, i) { return i; }));
+        var o = order.map(function (i) { return list[i]; });
+        return { o: o, a: o.indexOf(correct) };
+      }
+
+      /* ================= 科目定义 ================= */
+      var SUBJECTS = [
+        { id: "math", name: "数学一", glyph: "∫", color: "#5b7d4a", tint: "#e9f1e2", meta: "高等数学 · 线代 · 概率", total: 224, chapters: ["极限与连续", "导数", "积分", "线代", "概率"] },
+        { id: "eng", name: "英语一", glyph: "Aa", color: "#5a6ea8", tint: "#eceef7", meta: "阅读 · 翻译 · 写作", total: 520, chapters: ["词汇", "语法", "阅读"] },
+        { id: "pol", name: "政治", glyph: "政", color: "#b06a21", tint: "#fbeed9", meta: "单选 · 多选 · 材料", total: 380, chapters: ["马原", "毛中特", "史纲", "思修"] },
+        { id: "cs", name: "408", glyph: "⌘", color: "#3d7d74", tint: "#e4f0ec", meta: "数据结构 · 组成 · 系统 · 网络", total: 470, chapters: ["数据结构", "计组", "操作系统", "计网"] }
+      ];
+      var subjById = {};
+      SUBJECTS.forEach(function (s) { subjById[s.id] = s; });
+      var YEARS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017];
+
+      /* ================= 数学：参数化客观题生成器（答案由公式计算） ================= */
+      function mathGen(rng) {
+        var kind = Math.floor(rng() * 20);
+        var a, b, n, r, res;
+        switch (kind) {
+          case 0: a = rngPick(rng, [2, 3, 4, 5, 6]);
+            res = mkOpts(rng, String(a), ["1", String(a - 1), String(a + 1)]);
+            return { c: "极限与连续", q: "当 x → 0 时，极限 lim sin " + a + "x / x 等于（ ）", o: res.o, a: res.a, e: "等价无穷小 sin " + a + "x ~ " + a + "x（x → 0），故 sin " + a + "x / x → " + a + "。也可换元 t = " + a + "x 后用重要极限 lim sin t / t = 1。" };
+          case 1: a = rngPick(rng, [2, 3]);
+            res = mkOpts(rng, fmtNum(a * a / 2), ["1/2", String(a), fmtNum(a / 2)]);
+            return { c: "极限与连续", q: "当 x → 0 时，极限 lim (e<sup>" + a + "x</sup> − 1 − " + a + "x) / x<sup>2</sup> 等于（ ）", o: res.o, a: res.a, e: "泰勒展开 e<sup>" + a + "x</sup> = 1 + " + a + "x + (" + a + "x)<sup>2</sup>/2 + o(x<sup>2</sup>)，分子 = " + fmtNum(a * a / 2) + "x<sup>2</sup> + o(x<sup>2</sup>)，与 x<sup>2</sup> 之比趋于 " + fmtNum(a * a / 2) + "。" };
+          case 2: a = rngPick(rng, [2, 3, 4]);
+            res = mkOpts(rng, "e<sup>" + a + "</sup>", ["e", "e<sup>" + (a + 1) + "</sup>", String(a)]);
+            return { c: "极限与连续", q: "当 x → ∞ 时，极限 lim (1 + " + a + "/x)<sup>x</sup> 等于（ ）", o: res.o, a: res.a, e: "令 t = x/" + a + "，则 (1 + " + a + "/x)<sup>x</sup> = [(1 + 1/t)<sup>t</sup>]<sup>" + a + "</sup>，括号内趋于 e，故极限为 e<sup>" + a + "</sup>。" };
+          case 3: a = rngPick(rng, [2, 3, 5]);
+            res = mkOpts(rng, String(a), ["1", "1/" + a, String(a + 1)]);
+            return { c: "极限与连续", q: "当 x → 0 时，极限 lim ln(1 + " + a + "x) / x 等于（ ）", o: res.o, a: res.a, e: "等价无穷小 ln(1 + " + a + "x) ~ " + a + "x（x → 0），故比值趋于 " + a + "。" };
+          case 4: a = rngPick(rng, [2, 3, 4]);
+            res = mkOpts(rng, fmtNum(a * a / 2), ["0", String(a), fmtNum(a / 2)]);
+            return { c: "极限与连续", q: "当 x → 0 时，极限 lim (1 − cos " + a + "x) / x<sup>2</sup> 等于（ ）", o: res.o, a: res.a, e: "等价无穷小 1 − cos " + a + "x ~ (" + a + "x)<sup>2</sup>/2 = " + fmtNum(a * a / 2) + "x<sup>2</sup>，故比值趋于 " + fmtNum(a * a / 2) + "。" };
+          case 5: n = rngPick(rng, [3, 4, 5]); b = rngPick(rng, [1, 2]);
+            res = mkOpts(rng, String(n * Math.pow(b, n - 1)), [String(n), String(Math.pow(b, n)), String((n - 1) * Math.pow(b, n - 1))]);
+            return { c: "导数", q: "函数 f(x) = x<sup>" + n + "</sup> 在 x = " + b + " 处的导数 f′(" + b + ") 等于（ ）", o: res.o, a: res.a, e: "f′(x) = " + n + "x<sup>" + (n - 1) + "</sup>，代入 x = " + b + " 得 " + n + "×" + b + "<sup>" + (n - 1) + "</sup> = " + (n * Math.pow(b, n - 1)) + "。" };
+          case 6: a = rngPick(rng, [1, 3]);
+            res = mkOpts(rng, fmtNum(2 * a / (a + 1)), ["1", String(a), fmtNum(a / (a + 1))]);
+            return { c: "导数", q: "设 y = ln(" + (a === 1 ? "" : a) + "x<sup>2</sup> + 1)，则 y′ 在 x = 1 处的值为（ ）", o: res.o, a: res.a, e: "复合求导 y′ = " + (a === 1 ? "" : a) + "·2x / (" + (a === 1 ? "" : a) + "x<sup>2</sup> + 1)，代入 x = 1 得 " + (2 * a) + " / " + (a + 1) + " = " + fmtNum(2 * a / (a + 1)) + "。" };
+          case 7: a = rngPick(rng, [3, 12, 27]);
+            var k = Math.round(Math.sqrt(a / 3));
+            res = mkOpts(rng, "x = " + k, ["x = −" + k, "x = 0", "x = " + (k + 1)]);
+            return { c: "导数", q: "函数 f(x) = x<sup>3</sup> − " + a + "x 的极小值点是（ ）", o: res.o, a: res.a, e: "f′(x) = 3x<sup>2</sup> − " + a + "，驻点 x = ±" + k + "；f″(" + k + ") = 6×" + k + " > 0，故 x = " + k + " 是极小值点，x = −" + k + " 是极大值点。" };
+          case 8: a = rngPick(rng, [1, 2]); b = rngPick(rng, [1, 2, 3]);
+            res = mkOpts(rng, "(" + (2 * a * b) + ", " + (a * a) + ")", ["(" + (a * a) + ", " + (2 * a * b) + ")", "(" + (2 * a) + ", " + b + ")", "(" + (a * b) + ", " + (a * a) + ")"]);
+            return { c: "导数", q: "函数 f(x, y) = x<sup>2</sup>y 在点 (" + a + ", " + b + ") 处的梯度 grad f 等于（ ）", o: res.o, a: res.a, e: "f<sub>x</sub> = 2xy 在该点为 2×" + a + "×" + b + " = " + (2 * a * b) + "；f<sub>y</sub> = x<sup>2</sup> 在该点为 " + (a * a) + "。故 grad f = (" + (2 * a * b) + ", " + (a * a) + ")。" };
+          case 9: n = rngPick(rng, [2, 3, 4, 5]);
+            res = mkOpts(rng, "1/" + (n + 1), ["1/" + n, "1", String(n)]);
+            return { c: "积分", q: "定积分 ∫<sub>0</sub><sup>1</sup> x<sup>" + n + "</sup> dx 等于（ ）", o: res.o, a: res.a, e: "∫<sub>0</sub><sup>1</sup> x<sup>" + n + "</sup> dx = [x<sup>" + (n + 1) + "</sup>/" + (n + 1) + "]<sub>0</sub><sup>1</sup> = 1/" + (n + 1) + "。" };
+          case 10: a = rngPick(rng, [2, 3]);
+            res = mkOpts(rng, "0", ["1", String(a), "2/" + a]);
+            return { c: "积分", q: "定积分 ∫<sub>−" + a + "</sub><sup>" + a + "</sup> x<sup>3</sup> dx 等于（ ）", o: res.o, a: res.a, e: "被积函数 x<sup>3</sup> 是奇函数，积分区间 [−" + a + ", " + a + "] 关于原点对称，奇函数在对称区间上的定积分恒为 0。" };
+          case 11: a = rngPick(rng, [2, 3, 4]);
+            res = mkOpts(rng, String(a - 1), [String(a), "e<sup>" + a + "</sup>", String(a + 1)]);
+            return { c: "积分", q: "定积分 ∫<sub>0</sub><sup>ln " + a + "</sup> e<sup>x</sup> dx 等于（ ）", o: res.o, a: res.a, e: "∫ e<sup>x</sup> dx = e<sup>x</sup>，代入上下限得 e<sup>ln " + a + "</sup> − e<sup>0</sup> = " + a + " − 1 = " + (a - 1) + "。" };
+          case 12: a = rngPick(rng, [0, 1, 2]); b = rngPick(rng, [1, 2, 3]);
+            var c2 = rngPick(rng, [1, 2]); var d2 = rngPick(rng, [2, 3, 4]);
+            var det = a * d2 - b * c2;
+            res = mkOpts(rng, String(det), [String(a * d2 + b * c2), String(-det), String(a + d2)]);
+            return { c: "线代", q: "二阶行列式（第一行 " + a + "、" + b + "，第二行 " + c2 + "、" + d2 + "）的值等于（ ）", o: res.o, a: res.a, e: "主对角线乘积减副对角线乘积：" + a + "×" + d2 + " − " + b + "×" + c2 + " = " + det + "。" };
+          case 13: a = rngPick(rng, [3, 4, 5]);
+            res = mkOpts(rng, (a - 1) + " 与 " + (a + 1), [a + " 与 " + a, "1 与 " + (2 * a - 1), "0 与 " + a]);
+            return { c: "线代", q: "矩阵 A 的第一行为 (" + a + ", 1)、第二行为 (1, " + a + ")，则 A 的特征值是（ ）", o: res.o, a: res.a, e: "|A − λE| = (" + a + " − λ)<sup>2</sup> − 1 = 0，解得 λ = " + (a - 1) + " 或 λ = " + (a + 1) + "。验算：两特征值之和 " + (2 * a) + " = tr(A)，之积 " + (a * a - 1) + " = |A|。" };
+          case 14: n = rngPick(rng, [4, 5]); r = rngPick(rng, [2, 3]);
+            res = mkOpts(rng, String(n - r), [String(r), String(n), String(n - r + 1)]);
+            return { c: "线代", q: "设 A 为 " + n + " 阶矩阵，r(A) = " + r + "，则齐次线性方程组 Ax = 0 的基础解系所含向量的个数为（ ）", o: res.o, a: res.a, e: "基础解系所含向量个数 = 未知量个数 − 系数矩阵的秩 = " + n + " − " + r + " = " + (n - r) + "。" };
+          case 15: a = rngPick(rng, [0.3, 0.4, 0.5]); b = rngPick(rng, [0.4, 0.5, 0.6]);
+            var pu = a + b - a * b;
+            res = mkOpts(rng, fmtNum(pu), [fmtNum(a * b), fmtNum(a + b), fmtNum(1 - a * b)]);
+            return { c: "概率", q: "事件 A、B 相互独立，P(A) = " + a + "，P(B) = " + b + "，则 P(A ∪ B) 等于（ ）", o: res.o, a: res.a, e: "独立时 P(AB) = P(A)P(B) = " + fmtNum(a * b) + "，故 P(A ∪ B) = P(A) + P(B) − P(AB) = " + a + " + " + b + " − " + fmtNum(a * b) + " = " + fmtNum(pu) + "。" };
+          case 16: n = rngPick(rng, [10, 20]); var p = rngPick(rng, [0.2, 0.3, 0.5]);
+            res = mkOpts(rng, fmtNum(n * p), [fmtNum(n * p * (1 - p)), String(n), String(p)]);
+            return { c: "概率", q: "设随机变量 X ~ B(" + n + ", " + p + ")，则 E(X) 等于（ ）", o: res.o, a: res.a, e: "二项分布期望 E(X) = np = " + n + " × " + p + " = " + fmtNum(n * p) + "。注意 " + fmtNum(n * p * (1 - p)) + " 是方差 D(X) = np(1 − p)，不要混淆。" };
+          case 17: a = rngPick(rng, [1, 3]);
+            res = mkOpts(rng, "e<sup>−" + a + "</sup>", [String(a) + "e<sup>−" + a + "</sup>", "1 − e<sup>−" + a + "</sup>", "e<sup>" + a + "</sup>"]);
+            return { c: "概率", q: "设 X 服从参数 λ = " + a + " 的泊松分布，则 P(X = 0) 等于（ ）", o: res.o, a: res.a, e: "泊松分布 P(X = k) = λ<sup>k</sup>e<sup>−λ</sup>/k!，取 k = 0 得 P(X = 0) = e<sup>−λ</sup> = e<sup>−" + a + "</sup>。" };
+          case 18: a = rngPick(rng, [1, 2]); b = rngPick(rng, [1, 2]);
+            var val = a * a * b / 2;
+            res = mkOpts(rng, fmtNum(val), [fmtNum(a * b), fmtNum(a * a * b), fmtNum(a * b / 2)]);
+            return { c: "积分", q: "设 D 为 0 ≤ x ≤ " + a + "、0 ≤ y ≤ " + b + " 的矩形区域，则二重积分 ∬<sub>D</sub> x dσ 等于（ ）", o: res.o, a: res.a, e: "∬<sub>D</sub> x dσ = ∫<sub>0</sub><sup>" + b + "</sup> dy ∫<sub>0</sub><sup>" + a + "</sup> x dx = " + b + " × " + a + "<sup>2</sup>/2 = " + fmtNum(val) + "。" };
+          default: a = rngPick(rng, [2, 0.5, 1, 3]);
+            var conv = a > 1;
+            res = mkOpts(rng, conv ? "收敛" : "发散", [conv ? "发散" : "收敛", "条件收敛", "敛散性与 a 无关"]);
+            return { c: "极限与连续", q: "p 级数 Σ<sub>n=1</sub><sup>∞</sup> 1/n<sup>p</sup> 在 p = " + a + " 时（ ）", o: res.o, a: res.a, e: "p 级数在 p > 1 时收敛、p ≤ 1 时发散。本题 p = " + a + (conv ? " > 1，故收敛。" : " ≤ 1，故发散。") };
+        }
+      }
+
+      /* ================= 数学：概念题库 ================= */
+      var MATH_CONCEPT = [
+        { c: "极限与连续", q: "函数 f(x) = (x<sup>2</sup> − 1) / (x − 1) 在点 x = 1 处的间断点类型是（ ）", o: ["跳跃间断点", "可去间断点", "无穷间断点", "振荡间断点"], a: 1, e: "x ≠ 1 时 f(x) = x + 1，x → 1 时极限为 2（有限），但 f 在 x = 1 处无定义。极限存在而函数无定义的间断点是可去间断点。" },
+        { c: "极限与连续", q: "函数 f(x) = |x| 在点 x = 0 处（ ）", o: ["连续且可导", "连续但不可导", "不连续", "可导但不连续"], a: 1, e: "f 在 0 处左、右极限都等于 f(0) = 0，故连续；左导数 −1、右导数 1 不相等，故不可导。" },
+        { c: "极限与连续", q: "下列命题正确的是（ ）", o: ["无穷小量是很小的数", "零是唯一可作为无穷小的常数", "无穷小量就是很小的数", "无穷小就是 0"], a: 1, e: "无穷小是以 0 为极限的变量；常数中只有 0 可以看作无穷小。无穷小不是「很小的数」，也不是恒等于 0。" },
+        { c: "导数", q: "设 f(x) 在 x<sub>0</sub> 处可导，则 lim<sub>h→0</sub> [f(x<sub>0</sub> + h) − f(x<sub>0</sub> − h)] / (2h) 等于（ ）", o: ["0", "f′(x<sub>0</sub>)", "2f′(x<sub>0</sub>)", "(1/2)f′(x<sub>0</sub>)"], a: 1, e: "分子拆成 [f(x<sub>0</sub>+h) − f(x<sub>0</sub>)] + [f(x<sub>0</sub>) − f(x<sub>0</sub>−h)]，两部分除以 2h 后各趋于 f′(x<sub>0</sub>)/2，合计为 f′(x<sub>0</sub>)。" },
+        { c: "导数", q: "微分方程 y′ + y = e<sup>x</sup> 的通解是（ ）", o: ["y = Ce<sup>−x</sup> + (1/2)e<sup>x</sup>", "y = Ce<sup>x</sup> + (1/2)e<sup>−x</sup>", "y = Ce<sup>−x</sup> + e<sup>x</sup>", "y = Ce<sup>−x</sup> − (1/2)e<sup>x</sup>"], a: 0, e: "齐次通解 Ce<sup>−x</sup>；设特解 Ae<sup>x</sup> 代入得 2A = 1，A = 1/2。通解 = 齐次通解 + 一个特解。" },
+        { c: "导数", q: "二元函数 f(x, y) = x<sup>2</sup> + y<sup>2</sup> − 2x + 4y 的驻点是（ ）", o: ["(0, 0)", "(1, −2)", "(−1, 2)", "(2, −4)"], a: 1, e: "令 f<sub>x</sub> = 2x − 2 = 0 得 x = 1；令 f<sub>y</sub> = 2y + 4 = 0 得 y = −2。驻点 (1, −2)。" },
+        { c: "导数", q: "罗尔定理要求函数在闭区间上连续、开区间内可导，且（ ）", o: ["端点函数值相等", "端点函数值为零", "函数单调", "导数恒不为零"], a: 0, e: "罗尔定理三条件：[a,b] 上连续、(a,b) 内可导、f(a) = f(b)，则至少存在一点 ξ 使 f′(ξ) = 0。" },
+        { c: "积分", q: "定积分 ∫<sub>0</sub><sup>π</sup> sin x dx 等于（ ）", o: ["0", "1", "2", "−2"], a: 2, e: "∫<sub>0</sub><sup>π</sup> sin x dx = [−cos x]<sub>0</sub><sup>π</sup> = 1 + 1 = 2。" },
+        { c: "积分", q: "定积分 ∫<sub>0</sub><sup>π/2</sup> sin²x dx 等于（ ）", o: ["π/4", "π/2", "π/6", "1"], a: 0, e: "sin²x=(1−cos2x)/2，积分结果为 π/4。" },
+        { c: "积分", q: "不定积分 ∫ dx / (1 + x<sup>2</sup>) 等于（ ）", o: ["ln(1 + x<sup>2</sup>) + C", "arctan x + C", "arcsin x + C", "−1/x + C"], a: 1, e: "基本积分公式：∫ dx/(1 + x<sup>2</sup>) = arctan x + C。与 ∫ dx/√(1 − x<sup>2</sup>) = arcsin x + C 区分。" },
+        { c: "积分", q: "反常积分 ∫<sub>1</sub><sup>+∞</sup> 1/x<sup>2</sup> dx 等于（ ）", o: ["发散", "0", "1", "2"], a: 2, e: "∫<sub>1</sub><sup>+∞</sup> x<sup>−2</sup> dx = [−x<sup>−1</sup>]<sub>1</sub><sup>+∞</sup> = 1，收敛。一般地 p > 1 时收敛。" },
+        { c: "积分", q: "设 f(x) 连续，则 ∫<sub>a</sub><sup>b</sup> f(x) dx 与积分变量记号的关系是（ ）", o: ["换字母结果改变", "换字母结果不变", "只有换成 t 才不变", "与上下限无关"], a: 1, e: "定积分是极限和确定的数，只取决于被积函数与区间，与积分变量用什么字母表示无关。" },
+        { c: "线代", q: "n 阶矩阵 A 可逆的充要条件是（ ）", o: ["r(A) < n", "|A| ≠ 0", "A 中含有零元素", "A 为对称矩阵"], a: 1, e: "A 可逆 ⟺ |A| ≠ 0 ⟺ r(A) = n ⟺ 列（行）向量组线性无关。" },
+        { c: "线代", q: "若矩阵 A 与 B 相似，则下列结论必成立的是（ ）", o: ["A = B", "|A| = |B|", "A 与 B 合同", "r(A) ≠ r(B)"], a: 1, e: "相似矩阵有相同的特征多项式、特征值、行列式、迹与秩，故 |A| = |B|；但相似不意味着相等或合同。" },
+        { c: "线代", q: "矩阵 [[1, 2], [2, 4]] 的秩是（ ）", o: ["0", "1", "2", "3"], a: 1, e: "第二行是第一行的 2 倍，只有一个线性无关行，秩为 1。" },
+        { c: "极限与连续", q: "极限 lim<sub>x→0</sub> (e<sup>x</sup> − 1 − x) / x<sup>2</sup> 等于（ ）", o: ["0", "1/2", "1", "2"], a: 1, e: "泰勒展开 e^x=1+x+x²/2+o(x²)，分子约等于 x²/2，极限为 1/2。" },
+        { c: "线代", q: "下列关于向量组的说法，正确的是（ ）", o: ["任意 4 个三维向量必定线性相关", "任意 2 个三维向量必定线性无关", "含有零向量的向量组必定线性无关", "向量个数少于维数时必定线性相关"], a: 0, e: "n + 1 个 n 维向量必线性相关，故 4 个三维向量必相关。含零向量的向量组必相关；个数少于维数不一定相关。" },
+        { c: "线代", q: "设 A 为 n 阶矩阵，下列等式成立的是（ ）", o: ["|kA| = k|A|", "|kA| = k<sup>n</sup>|A|", "|A + B| = |A| + |B|", "|AB| = |A| + |B|"], a: 1, e: "行列式每一行（列）提取公因子 k，n 行共提出 k<sup>n</sup>，故 |kA| = k<sup>n</sup>|A|。行列式对矩阵加法没有分配律；|AB| = |A||B|。" },
+        { c: "线代", q: "二次型 f = x<sup>T</sup>Ax 正定的充要条件是（ ）", o: ["A 的所有元素为正", "A 的特征值全为正", "|A| > 0", "A 可逆即可"], a: 1, e: "实对称矩阵 A 正定 ⟺ 其全部特征值大于 0 ⟺ 各阶顺序主子式全大于 0。仅 |A| > 0 不够（如特征值 −1、−2 时 |A| = 2 > 0 但负定）。" },
+        { c: "线代", q: "设 λ 是矩阵 A 的特征值，则下列说法正确的是（ ）", o: ["λ 一定是实数", "特征向量可以是零向量", "A<sup>2</sup> 的特征值为 λ<sup>2</sup>", "不同特征值的特征向量必正交"], a: 2, e: "若 Ax = λx（x ≠ 0），则 A<sup>2</sup>x = λAx = λ<sup>2</sup>x，故 λ<sup>2</sup> 是 A<sup>2</sup> 的特征值。实矩阵特征值可为复数；特征向量定义要求非零；只有实对称矩阵不同特征值的特征向量才必正交。" },
+        { c: "概率", q: "设 P(A) = 0.5，P(AB) = 0.3，则条件概率 P(B|A) 等于（ ）", o: ["0.15", "0.3", "0.6", "0.8"], a: 2, e: "P(B|A) = P(AB) / P(A) = 0.3 / 0.5 = 0.6。" },
+        { c: "概率", q: "设随机变量 X ~ N(2, 4)，则 D(X) 等于（ ）", o: ["2", "4", "8", "16"], a: 1, e: "N(μ, σ<sup>2</sup>) 的第二个参数就是方差 σ<sup>2</sup>，故 D(X) = 4，标准差 σ = 2。" },
+        { c: "概率", q: "设随机变量 X ~ N(0, 1)，则 P(|X| < 1) 约等于（ ）", o: ["0.3413", "0.5000", "0.6826", "0.9544"], a: 2, e: "P(|X| < 1) = 2Φ(1) − 1 ≈ 0.6826，即约 68.3% 的概率落在均值 ±1 个标准差内；±2σ 对应 0.9544。" },
+        { c: "概率", q: "抛一枚均匀硬币 3 次，恰好有 2 次正面朝上的概率是（ ）", o: ["1/8", "1/4", "3/8", "1/2"], a: 2, e: "共 2<sup>3</sup> = 8 种等可能结果，恰好 2 次正面有 C(3, 2) = 3 种，概率 3/8。" },
+        { c: "概率", q: "掷一枚均匀骰子一次，出现点数大于 4 的概率是（ ）", o: ["1/2", "1/3", "1/6", "2/3"], a: 1, e: "有利结果为 5、6，共 2 个，总共 6 个等可能结果，概率为 2/6=1/3。" },
+        { c: "导数", q: "函数 f(x) = x³ − 3x 的极大值点是（ ）", o: ["x = −1", "x = 0", "x = 1", "x = 2"], a: 0, e: "f′(x)=3x²−3=0 得 x=±1，f″(−1)=−6<0，故 x=−1 为极大值点。" },
+        { c: "概率", q: "设随机变量 X 的分布函数为 F(x)，则下列性质不正确的是（ ）", o: ["0 ≤ F(x) ≤ 1", "F(x) 单调不减", "F(−∞) = 1", "F(x) 右连续"], a: 2, e: "分布函数满足 F(−∞) = 0、F(+∞) = 1、单调不减、右连续、取值在 [0, 1]。C 把左端极限写反了。" },
+        { c: "概率", q: "若随机变量 X 与 Y 相互独立，则下列等式成立的是（ ）", o: ["E(XY) = E(X)E(Y)", "D(X + Y) = D(X) − D(Y)", "X 与 Y 必不相关且相关系数不存在", "P(XY > 0) = 1"], a: 0, e: "独立 ⇒ E(XY) = E(X)E(Y)，且 D(X + Y) = D(X) + D(Y)（加不是减）。独立必不相关，反之不然。" },
+        { c: "概率", q: "设总体 X ~ N(μ, σ<sup>2</sup>)，σ<sup>2</sup> 已知，用样本均值估计 μ 时，μ 的矩估计量是（ ）", o: ["样本中位数", "样本均值 X̄", "样本方差 S<sup>2</sup>", "样本最大值"], a: 1, e: "一阶原点矩 E(X) = μ，令样本一阶矩 X̄ = μ，解得矩估计 μ̂ = X̄。它同时也是最大似然估计。" }
+      ];
+
+      /* ================= 数学：解答题（主观题，看题 + 参考答案） ================= */
+      var MATH_SUB = [
+        { c: "极限与连续", q: "求极限 lim<sub>x→0</sub> (tan x − sin x) / x<sup>3</sup>。", ref: "tan x − sin x = sin x (1 − cos x) / cos x。当 x → 0 时 sin x ~ x，1 − cos x ~ x²/2，cos x → 1，故分子 ~ x · (x²/2) = x³/2，极限为 1/2。" },
+        { c: "极限与连续", q: "证明方程 x<sup>3</sup> − 3x + 1 = 0 在区间 (0, 1) 内有且只有一个实根。", ref: "令 f(x) = x³ − 3x + 1，f 在 [0, 1] 上连续，f(0) = 1 > 0，f(1) = −1 < 0，由零点定理至少有一根；f′(x) = 3x² − 3 < 0 于 (0, 1)，f 严格单调递减，故至多一根。综上恰有一根。" },
+        { c: "导数", q: "求函数 f(x) = x<sup>3</sup> − 3x<sup>2</sup> − 9x + 5 的极值。", ref: "f′(x) = 3x² − 6x − 9 = 3(x − 3)(x + 1)，驻点 x = 3、x = −1。f″(x) = 6x − 6：f″(−1) = −12 < 0，x = −1 处取极大值 f(−1) = 10；f″(3) = 12 > 0，x = 3 处取极小值 f(3) = −22。" },
+        { c: "导数", q: "求微分方程 y′ − 2y = 0 满足初始条件 y(0) = 3 的特解。", ref: "分离变量 dy/y = 2 dx，积分得 ln|y| = 2x + C₁，通解 y = Ce^{2x}。由 y(0) = 3 得 C = 3，特解 y = 3e^{2x}。" },
+        { c: "积分", q: "计算定积分 ∫<sub>0</sub><sup>1</sup> x·e<sup>x</sup> dx。", ref: "分部积分：取 u = x、dv = eˣdx，则 ∫ x·eˣ dx = x·eˣ − ∫ eˣ dx = (x − 1)eˣ + C。代入上下限：0 − (−1) = 1。" },
+        { c: "积分", q: "求由曲线 y = x<sup>2</sup> 与直线 y = x 所围图形的面积。", ref: "两曲线交点为 (0, 0) 与 (1, 1)。在 [0, 1] 上直线在上，面积 A = ∫₀¹ (x − x²) dx = [x²/2 − x³/3]₀¹ = 1/2 − 1/3 = 1/6。" },
+        { c: "积分", q: "计算二重积分 ∬<sub>D</sub> (x + y) dσ，其中 D 为单位正方形 0 ≤ x ≤ 1、0 ≤ y ≤ 1。", ref: "∬ (x + y) dσ = ∫₀¹ dx ∫₀¹ (x + y) dy = ∫₀¹ (x + 1/2) dx = 1/2 + 1/2 = 1。也可由对称性：∬ x dσ = ∬ y dσ = 1/2，相加得 1。" },
+        { c: "线代", q: "求矩阵 A（第一行 2、1，第二行 1、2）的特征值与特征向量，并判断 A 能否对角化。", ref: "|A − λE| = (2 − λ)² − 1 = 0，特征值 λ₁ = 1、λ₂ = 3。λ₁ = 1 时解 (A − E)x = 0 得特征向量 k₁(1, −1)ᵀ（k₁ ≠ 0）；λ₂ = 3 时得 k₂(1, 1)ᵀ（k₂ ≠ 0）。A 有 2 个互异特征值，故可对角化，取 P = [(1,−1)ᵀ, (1,1)ᵀ] 有 P⁻¹AP = diag(1, 3)。" },
+        { c: "线代", q: "用定义证明：若向量组 α₁, α₂ 线性无关，则 α₁ + α₂ 与 α₁ − α₂ 也线性无关。", ref: "设 k₁(α₁ + α₂) + k₂(α₁ − α₂) = 0，整理得 (k₁ + k₂)α₁ + (k₁ − k₂)α₂ = 0。由 α₁, α₂ 线性无关，k₁ + k₂ = 0 且 k₁ − k₂ = 0，解得 k₁ = k₂ = 0。故 α₁ + α₂、α₁ − α₂ 线性无关。" },
+        { c: "概率", q: "袋中有 3 个红球、2 个白球，无放回地连取两次，求两次都取到红球的概率。", ref: "第一次取红概率 3/5；在此条件下第二次取红概率 2/4。由乘法公式 P = (3/5) × (2/4) = 3/10。用组合数算：C(3,2) / C(5,2) = 3/10，结果一致。" },
+        { c: "概率", q: "设随机变量 X 的概率密度 f(x) = 2x（0 < x < 1），其他为 0，求 E(X) 与 D(X)。", ref: "E(X) = ∫₀¹ x · 2x dx = 2/3；E(X²) = ∫₀¹ x² · 2x dx = 1/2；D(X) = E(X²) − [E(X)]² = 1/2 − 4/9 = 1/18。" },
+        { c: "极限与连续", q: "求无穷级数 Σ<sub>n=1</sub><sup>∞</sup> 1 / [n(n + 1)] 的和。", ref: "裂项：1/[n(n+1)] = 1/n − 1/(n+1)。部分和 S_N = 1 − 1/(N+1)，N → ∞ 时 S_N → 1，故级数和为 1。" },
+        { c: "积分", q: "求幂级数 Σ<sub>n=1</sub><sup>∞</sup> x<sup>n</sup> / n 的收敛域。", ref: "系数比值 |a_{n+1}/a_n| = n/(n+1) → 1，收敛半径 R = 1。端点：x = 1 时为调和级数发散；x = −1 时为交错级数 Σ (−1)ⁿ/n，由莱布尼茨判别法收敛。故收敛域为 [−1, 1)。" },
+        { c: "概率", q: "甲厂产品次品率 2%、乙厂 3%，甲厂产量占 60%、乙厂占 40%。随机抽一件，求它是次品的概率。", ref: "全概率公式：P = 0.6 × 0.02 + 0.4 × 0.03 = 0.012 + 0.012 = 0.024，即 2.4%。" },
+        { c: "概率", q: "设总体 X 服从 (0, θ) 上的均匀分布，X₁,…,Xₙ 为样本，求 θ 的矩估计量。", ref: "E(X) = θ/2。令样本一阶矩 X̄ = θ/2，解得矩估计量 θ̂ = 2X̄。" },
+        { c: "导数", q: "设 z = x<sup>2</sup> + y<sup>2</sup>，求 z 在约束条件 x + y = 1 下的最小值及最小值点。", ref: "拉格朗日函数 L = x² + y² + λ(x + y − 1)。由 2x + λ = 0、2y + λ = 0 得 x = y；代入约束得 x = y = 1/2。此时 z = 1/2。由几何意义（原点到直线的距离平方）知这是最小值，最小值点 (1/2, 1/2)。" }
+      ];
+
+      /* ================= 英语：完形篇章（每篇 5 空） ================= */
+      var ENG_CLOZE = [
+        { p: "Learning a foreign language well requires more than memorizing words. First, learners need regular (1)______ to the language through listening and reading. Second, they should not be afraid of making (2)______, because errors are a natural part of the process. Teachers can help by giving timely (3)______ instead of simply pointing out faults. In the long run, steady daily effort matters far more than (4)______ talent. What counts most is the willingness to (5)______ going when progress seems slow.", items: [
+          { q: "(1)", o: ["exposure", "pressure", "opposition", "attention"], a: 0, e: "exposure to 意为「接触、置身于（语言环境）」，是固定搭配。pressure 压力；opposition 反对；attention 注意，均不合语境。" },
+          { q: "(2)", o: ["decisions", "mistakes", "friends", "progress"], a: 1, e: "make mistakes 犯错，与后句「错误是学习过程的自然组成部分」呼应。" },
+          { q: "(3)", o: ["punishment", "homework", "feedback", "silence"], a: 2, e: "feedback 反馈。老师应给予及时反馈，而不是一味挑错。punishment 惩罚与文意相反。" },
+          { q: "(4)", o: ["raw", "rare", "real", "rich"], a: 0, e: "raw talent 指「天生的、未经打磨的天赋」。句意：长远看，稳定的日常努力远比天赋重要。" },
+          { q: "(5)", o: ["stop", "keep", "start", "avoid"], a: 1, e: "keep going 坚持下去，与「进步缓慢时」呼应。" } ] },
+        { p: "Cities around the world are encouraging people to cycle to work. Cycling not only reduces air (1)______ but also helps people stay fit. However, many potential cyclists worry about (2)______ on busy roads. To solve this problem, some cities have built separate bike (3)______ and installed more bike-sharing stations. As a result, the number of cyclists has grown (4)______ in recent years. Experts believe this trend will (5)______ as cities invest more in green transport.", items: [
+          { q: "(1)", o: ["pollution", "population", "production", "position"], a: 0, e: "air pollution 空气污染，骑行减少污染是常识搭配。四词形近，注意区分。" },
+          { q: "(2)", o: ["speed", "safety", "cost", "comfort"], a: 1, e: "在繁忙道路上骑行，人们担心的是 safety 安全问题，下文修建专用道正是针对安全。" },
+          { q: "(3)", o: ["shops", "lanes", "lights", "parks"], a: 1, e: "bike lanes 自行车道。separate bike lanes 独立自行车道，与上文安全问题对应。" },
+          { q: "(4)", o: ["slightly", "steadily", "suddenly", "sadly"], a: 1, e: "steadily 稳步地。骑行人数近年来稳步增长，与城市持续投入的语境一致。" },
+          { q: "(5)", o: ["continue", "disappear", "fail", "return"], a: 0, e: "continue 继续。专家认为随着绿色交通投入增加，这一趋势将持续。" } ] },
+        { p: "Sleep is often the first thing students sacrifice during exam season, yet research suggests this is a (1)______. While we sleep, the brain (2)______ the information learned during the day and moves it into long-term memory. Students who sleep only a few hours may feel they have studied more, but their ability to (3)______ facts the next day drops sharply. A short nap can also be (4)______: even twenty minutes of rest can improve alertness. In short, protecting sleep is not laziness; it is part of an effective study (5)______.", items: [
+          { q: "(1)", o: ["mistake", "habit", "chance", "secret"], a: 0, e: "下文用研究说明牺牲睡眠适得其反，故这是一个 mistake 错误做法。" },
+          { q: "(2)", o: ["forgets", "repeats", "consolidates", "hides"], a: 2, e: "consolidate 巩固。睡眠时大脑巩固白天所学并转入长期记忆，是阅读高频词。" },
+          { q: "(3)", o: ["recall", "record", "replace", "refuse"], a: 0, e: "recall 回忆起、记起。第二天回忆事实的能力大幅下降，与记忆主题呼应。" },
+          { q: "(4)", o: ["harmful", "helpful", "useless", "tiring"], a: 1, e: "helpful 有帮助的。短时间小睡也能提升警觉性，与 harmful/useless 相反。" },
+          { q: "(5)", o: ["strategy", "subject", "school", "season"], a: 0, e: "study strategy 学习策略。保护睡眠是有效学习策略的一部分。" } ] },
+        { p: "The rise of remote work has changed how companies think about the office. Many employees now (1)______ working from home at least part of the week, because it saves commuting time and offers more (2)______. Managers, however, worry that teamwork may (3)______ when colleagues rarely meet in person. To keep a sense of connection, some firms organize regular online meetings and occasional team (4)______. Whether remote work becomes the norm depends on whether companies can balance freedom with (5)______.", items: [
+          { q: "(1)", o: ["prefer", "prevent", "pretend", "prepare"], a: 0, e: "prefer 倾向于、更喜欢。许多员工现在更愿意每周至少部分时间在家办公。四词形近易混。" },
+          { q: "(2)", o: ["flexibility", "difficulty", "publicity", "simplicity"], a: 0, e: "flexibility 灵活性。在家办公节省通勤时间且更灵活。" },
+          { q: "(3)", o: ["improve", "suffer", "grow", "return"], a: 1, e: "suffer 受损。经理担心同事很少见面时团队协作会受损。" },
+          { q: "(4)", o: ["interviews", "activities", "exams", "offices"], a: 1, e: "team activities 团队活动。组织线上会议和偶尔的团队活动来保持联系。" },
+          { q: "(5)", o: ["cooperation", "competition", "conversation", "celebration"], a: 0, e: "balance freedom with cooperation 在自由与协作之间取得平衡，与上文团队协作呼应。" } ] },
+        { p: "Reading paper books is far from dead. Although e-books are (1)______ to carry, many readers still prefer the feel of paper. Bookshops have responded by becoming community spaces where people attend talks and meet authors. Studies also suggest that readers remember plots better when they read on paper, partly because the physical (2)______ of a page helps the brain map the story. For students, annotating a printed text by hand can deepen (3)______. None of this means digital reading is (4)______; rather, the two forms will likely (5)______ for a long time.", items: [
+          { q: "(1)", o: ["heavier", "easier", "harder", "slower"], a: 1, e: "电子书 easier to carry 更便于携带，与让步状语从句的转折逻辑一致。" },
+          { q: "(2)", o: ["price", "position", "color", "weight"], a: 1, e: "position 位置。页面的物理位置帮助大脑构建故事的空间地图，是研究中的经典说法。" },
+          { q: "(3)", o: ["understanding", "confusion", "speed", "pressure"], a: 0, e: "deepen understanding 加深理解。在纸质文本上手写批注能加深理解。" },
+          { q: "(4)", o: ["useless", "perfect", "free", "new"], a: 0, e: "None of this means… is useless 这并不是说数字阅读毫无用处，rather 引出两者共存。" },
+          { q: "(5)", o: ["coexist", "compete", "disappear", "combine"], a: 0, e: "coexist 共存。两种阅读形式很可能长期共存。" } ] },
+        { p: "Volunteering is often described as giving, but volunteers themselves gain a great deal. They learn practical (1)______, from organizing events to communicating with strangers. Volunteering can also widen a person's social (2)______, connecting them with people outside their usual circle. For young people, such experience may even shape career (3)______, helping them discover what work truly suits them. Perhaps most importantly, helping others produces a sense of (4)______ that money cannot buy. That is why so many volunteers (5)______ year after year.", items: [
+          { q: "(1)", o: ["skills", "goods", "prizes", "rules"], a: 0, e: "practical skills 实用技能，从组织活动到与陌生人沟通都是技能。" },
+          { q: "(2)", o: ["status", "circle", "media", "distance"], a: 1, e: "social circle 社交圈。与下文「结识平常圈子之外的人」呼应。" },
+          { q: "(3)", o: ["choices", "ages", "titles", "breaks"], a: 0, e: "career choices 职业选择。志愿经历可能影响年轻人的职业选择。" },
+          { q: "(4)", o: ["purpose", "humor", "humour", "power"], a: 0, e: "a sense of purpose 目标感、价值感。帮助他人带来的价值感是金钱买不到的。（humor/humour 为拼写干扰项）" },
+          { q: "(5)", o: ["return", "retire", "refuse", "retreat"], a: 0, e: "return 年年回来（继续参加）。retire 退休；refuse 拒绝；retreat 撤退，均不合文意。" } ] }
+      ];
+
+      /* ================= 英语：阅读理解篇章（每篇 5 题） ================= */
+      var ENG_READ = [
+        { p: "Memory research has repeatedly shown that spreading study sessions over time — known as spaced repetition — produces far more durable learning than cramming the same material into one long session. When information is revisited just as it begins to fade, the brain strengthens the memory trace with each successful retrieval. Digital flashcard tools have built this principle into their design: they schedule reviews automatically, showing learners the cards they are most likely to forget. Yet the technology alone is not enough. Learners must still retrieve the answer actively rather than simply recognize it, and they must keep to the schedule even when progress feels slow.", items: [
+          { q: "According to the passage, spaced repetition works better mainly because ______.", o: ["it allows the brain to strengthen memory through repeated retrieval", "it reduces the total time needed for study", "it makes the material more interesting", "it eliminates the need for review"], a: 0, e: "第二段明确指出：信息在即将遗忘时被重新提取，大脑会随每次成功提取强化记忆痕迹。其余选项文中无依据。" },
+          { q: "The word \"cramming\" in the passage most likely means ______.", o: ["studying intensively in a short period of time", "reviewing at regular intervals", "forgetting information quickly", "teaching others the material"], a: 0, e: "cramming 与 spreading…over time 相对，指短时间内突击、填鸭式学习。" },
+          { q: "What do flashcard tools do to apply the principle of spaced repetition?", o: ["They test learners only once.", "They schedule reviews based on what learners may forget.", "They replace teachers completely.", "They make cards more colorful."], a: 1, e: "文中：they schedule reviews automatically, showing learners the cards they are most likely to forget。自动安排复习、优先呈现最可能遗忘的卡片。" },
+          { q: "According to the author, technology alone is not enough because learners must ______.", o: ["buy the newest devices", "retrieve answers actively and keep to the schedule", "study only with classmates", "avoid all paper materials"], a: 1, e: "末段：Learners must still retrieve the answer actively… and keep to the schedule。主动提取并坚持计划，二者缺一不可。" },
+          { q: "The passage is mainly about ______.", o: ["the history of flashcard tools", "why spaced repetition improves memory", "how to design a mobile app", "the dangers of digital learning"], a: 1, e: "全文围绕间隔重复为何有效及其应用展开，主旨为 B。A、C、D 都只是局部或无中生有。" } ] },
+        { p: "For decades, experts advised students to review their notes right before an exam. Newer studies, however, suggest that sleep plays an equally important role: during sleep, the brain replays and consolidates the day's learning, moving information from short-term to long-term storage. Students who sleep well after studying often recall more than those who stay up all night, even when total study time is equal. This does not mean sleep can replace study. Rather, study and sleep work as partners: one encodes the information, the other preserves it.", items: [
+          { q: "According to the passage, sleep helps learning mainly by ______.", o: ["reducing the time students spend studying", "replaying and consolidating the day's learning", "replacing the need to review notes", "making students dream about exams"], a: 1, e: "文中明确：during sleep, the brain replays and consolidates the day's learning。回原文定位即可。" },
+          { q: "It can be inferred that students who stay up all night to study ______.", o: ["always score higher", "may remember less than those who sleep well", "need no review at all", "learn nothing whatsoever"], a: 1, e: "末段对比：在总学习时间相同的情况下，睡得好的人记得更多，反推熬夜者记得更少。" },
+          { q: "The phrase \"work as partners\" suggests that study and sleep ______.", o: ["compete with each other", "are equally useless", "support each other", "should be done at the same time"], a: 2, e: "one encodes, the other preserves——一个负责编码、一个负责保存，互相配合支持。" },
+          { q: "Which of the following is TRUE according to the passage?", o: ["Sleep can completely replace study.", "Reviewing notes before an exam is useless.", "Total study time guarantees good recall.", "Sleep moves information into long-term storage."], a: 3, e: "文中：moving information from short-term to long-term storage。A 被末段否定，B、C 与文意不符。" },
+          { q: "The author's attitude toward sleep is ______.", o: ["dismissive", "supportive", "doubtful", "indifferent"], a: 1, e: "作者用研究证据强调睡眠对学习的重要性，态度是肯定、支持的。" } ] },
+        { p: "Public libraries have changed greatly in the digital age. Instead of rows of silent readers, many libraries now offer computer classes, meeting rooms and even recording studios. Yet their core mission remains the same: to give everyone free access to knowledge, whatever form it takes. Funding, however, is a growing concern. When budgets are cut, libraries shorten their hours and cancel programs, and it is usually the poorest neighborhoods that suffer most, because their residents can least afford to buy books or pay for internet access at home.", items: [
+          { q: "What remains unchanged about public libraries in the digital age?", o: ["The services they provide", "The technology they use", "Their mission of free access to knowledge", "The way readers behave"], a: 2, e: "Yet 转折后：their core mission remains the same。服务、技术都在变，使命不变。" },
+          { q: "Which of the following is a NEW service mentioned in the passage?", o: ["Lending printed books", "Recording studios", "Silent reading rooms", "Selling textbooks"], a: 1, e: "文中列举的新服务包括 computer classes、meeting rooms、recording studios。录音室为新增服务。" },
+          { q: "Why do budget cuts hurt poor neighborhoods most?", o: ["Their libraries are the largest.", "Their residents can least afford books and internet access.", "They have no libraries at all.", "Their residents dislike reading."], a: 1, e: "末句 because 从句直接给出原因：居民最买不起书、也最付不起家庭网络费用。" },
+          { q: "The word \"mission\" in the passage is closest in meaning to ______.", o: ["purpose", "building", "staff", "history"], a: 0, e: "core mission 核心使命，即 purpose 宗旨、目的。" },
+          { q: "The passage is mainly concerned with ______.", o: ["how libraries make money", "changes and challenges facing public libraries", "the history of printing", "why people stop reading"], a: 1, e: "全文先讲图书馆的变化与不变，再讲经费挑战，主旨为 B。" } ] },
+        { p: "Exercise is often recommended as a cure for stress, and science supports the advice. Physical activity lowers the level of stress hormones in the blood and, at the same time, stimulates the production of endorphins, chemicals in the brain that lift mood. The benefits do not require extreme effort: a brisk thirty-minute walk can noticeably reduce anxiety. What matters most is regularity. People who exercise a little every day generally manage stress better than weekend athletes who exhaust themselves once a week and then remain inactive.", items: [
+          { q: "According to the passage, exercise reduces stress partly by ______.", o: ["raising stress hormones", "lowering stress hormones and producing endorphins", "increasing working hours", "removing all difficulties"], a: 1, e: "文中两个并列机制：lowers stress hormones + stimulates endorphins。A 与原文相反。" },
+          { q: "The author mentions a thirty-minute walk to show that ______.", o: ["only walking is useful", "moderate exercise can already help", "longer exercise is harmful", "stress cannot be reduced"], a: 1, e: "The benefits do not require extreme effort——举例说明适度运动即可见效。" },
+          { q: "\"Weekend athletes\" are mentioned as people who ______.", o: ["exercise a little every day", "exercise hard only once a week", "never exercise", "exercise professionally"], a: 1, e: "由 who exhaust themselves once a week and then remain inactive 可知：周末集中剧烈运动、平时不动的人。" },
+          { q: "What matters most in managing stress through exercise?", o: ["Intensity", "Regularity", "Competition", "Equipment"], a: 1, e: "文中明确：What matters most is regularity。规律性最重要。" },
+          { q: "The best title for this passage is ______.", o: ["The History of Sports", "Exercise: A Natural Stress Reliever", "How to Become an Athlete", "The Dangers of Walking"], a: 1, e: "全文讲运动缓解压力的机制与方法，B 最贴切。" } ] },
+        { p: "When a new technology appears, predictions about its effects tend to be extreme. The printing press was expected to destroy memory; the telephone, to end letter writing and weaken friendship. In reality, technologies rarely replace old habits completely. Instead, people adapt them, combining old and new in unexpected ways. Letters did not disappear with the telephone, and paper books have survived the e-book. The lesson is not that technology changes nothing, but that its effects are usually slower, smaller and more complicated than the first predictions suggest.", items: [
+          { q: "The examples of the printing press and the telephone are used to show that ______.", o: ["old technologies were useless", "predictions about new technology are often extreme", "people dislike new inventions", "technology never changes habits"], a: 1, e: "首句即主题：predictions tend to be extreme，两个例子都是对这一判断的例证。" },
+          { q: "According to the passage, what usually happens when a new technology appears?", o: ["Old habits disappear at once.", "People adapt it and combine old with new.", "Everyone refuses to use it.", "Its effects match the first predictions."], a: 1, e: "文中：people adapt them, combining old and new in unexpected ways。" },
+          { q: "The word \"adapt\" in the passage most likely means ______.", o: ["reject", "adjust and use", "sell", "forget"], a: 1, e: "adapt 指调整、适应并加以利用，与 combining old and new 呼应。" },
+          { q: "Which of the following is TRUE?", o: ["Letters disappeared after the telephone appeared.", "Paper books have been replaced by e-books.", "The effects of technology are often more complicated than predicted.", "Technology changes nothing at all."], a: 2, e: "末句：effects are usually slower, smaller and more complicated than the first predictions。A、B 与文中举例相反，D 被作者否定。" },
+          { q: "The author's tone in the passage is ______.", o: ["alarmed", "balanced", "angry", "humorous"], a: 1, e: "作者既不夸大也不否定技术影响，语气 balanced 平和、客观。" } ] }
+      ];
+
+      /* ================= 英语：词汇 / 语法句子题库（完形补充 + 章节练习） ================= */
+      var ENG_SENT = [
+        { c: "词汇", q: "His argument was so ______ that even his opponents were persuaded.", o: ["cogent", "vague", "fragile", "trivial"], a: 0, e: "cogent 有说服力的。连反对者都被说服，说明论点极具说服力。vague 含糊；fragile 脆弱；trivial 琐碎。" },
+        { c: "词汇", q: "The professor's lecture was so ______ that few students could follow it.", o: ["lucid", "abstruse", "concise", "vivid"], a: 1, e: "abstruse 深奥难懂的，与「很少有学生能跟上」呼应。lucid 清晰易懂；concise 简明；vivid 生动。" },
+        { c: "词汇", q: "The lecture was so ______ that most students fell asleep.", o: ["tedious", "exciting", "lively", "engaging"], a: 0, e: "枯燥乏味才会让人睡着，tedious 意为冗长乏味。" },
+        { c: "词汇", q: "The word \"deteriorate\" most nearly means ______.", o: ["worsen", "improve", "maintain", "disappear"], a: 0, e: "deteriorate 意为恶化，近义词为 worsen。" },
+        { c: "词汇", q: "Regular exercise can help ______ the risk of heart disease.", o: ["reduce", "refuse", "replace", "require"], a: 0, e: "reduce the risk 降低风险，固定搭配。" },
+        { c: "词汇", q: "The old factory has been ______ into a modern art gallery.", o: ["transformed", "transported", "transferred", "translated"], a: 0, e: "transform…into… 把……改造成……。transport 运输；transfer 转移；translate 翻译。形近词辨析是考研高频考点。" },
+        { c: "词汇", q: "Success in the exam depends less on talent than on ______ daily practice.", o: ["occasional", "consistent", "reluctant", "random"], a: 1, e: "consistent 持续的、始终如一的。与其说靠天赋，不如说靠日复一日的坚持。" },
+        { c: "词汇", q: "The university plans to ______ 200 outstanding graduates as teaching assistants.", o: ["recruit", "reject", "retire", "resign"], a: 0, e: "recruit 招募、招聘。reject 拒绝；retire 退休；resign 辞职。" },
+        { c: "词汇", q: "The new policy aims to ______ unemployment.", o: ["reduce", "increase", "ignore", "raise"], a: 0, e: "政策目标是降低失业率，reduce 表降低；increase/raise 方向相反。" },
+        { c: "词汇", q: "The new policy will take ______ next month.", o: ["effect", "affect", "effort", "offer"], a: 0, e: "take effect 生效，固定搭配。affect 是动词「影响」，不能与 take 构成该短语。" },
+        { c: "词汇", q: "There is ______ evidence that regular review greatly improves memory.", o: ["rare", "ample", "empty", "false"], a: 1, e: "ample 充足的，ample evidence 证据充足。" },
+        { c: "词汇", q: "The two universities agreed to ______ on a research project.", o: ["compete", "complain", "cooperate", "compare"], a: 2, e: "cooperate on 在（项目）上合作。compete 竞争；complain 抱怨；compare 比较。" },
+        { c: "词汇", q: "The results of the experiment ______ the earlier theory.", o: ["confirmed", "confused", "contained", "consumed"], a: 0, e: "confirm 证实、确认。实验结果证实了先前的理论。confuse 使困惑；contain 包含；consume 消耗。" },
+        { c: "词汇", q: "She has a ______ knowledge of the subject after years of research.", o: ["thorough", "through", "though", "thought"], a: 0, e: "thorough  thorough knowledge 全面深入的了解。through 介词；though 连词；thought 名词/动词过去式，均不能修饰 knowledge。" },
+        { c: "词汇", q: "The company decided to ______ its production costs by improving efficiency.", o: ["cut", "put", "set", "get"], a: 0, e: "cut costs 削减成本，固定搭配。" },
+        { c: "语法", q: "______ the rain, the outdoor concert continued as planned.", o: ["Despite", "Although", "Because", "Unless"], a: 0, e: "空格后是名词短语 the rain，需介词 Despite。Although/Unless 是连词，后接句子；Because 与转折逻辑不符。" },
+        { c: "语法", q: "Never before ______ such a beautiful sunset.", o: ["have I seen", "I have seen", "had I seen", "I had seen"], a: 0, e: "Never before 置于句首，句子倒装，用现在完成时 have I seen。" },
+        { c: "语法", q: "Neither the students nor the teacher ______ in the classroom.", o: ["was", "were", "are", "have been"], a: 0, e: "Neither…nor 就近原则，与最近的主语 teacher 一致，用 was。" },
+        { c: "语法", q: "By this time tomorrow, we ______ the final exam.", o: ["will finish", "will have finished", "have finished", "finished"], a: 1, e: "by + 将来时间点表示「到那时已完成」，用将来完成时 will have finished。" },
+        { c: "语法", q: "The book ______ I borrowed from the library is due next week.", o: ["who", "whom", "which", "what"], a: 2, e: "先行词是物 the book，关系词作 borrowed 的宾语，用 which（或 that，可省略）。what 不能引导定语从句。" },
+        { c: "语法", q: "Neither the teacher nor the students ______ aware of the change.", o: ["was", "were", "is", "has been"], a: 1, e: "neither…nor… 遵循就近原则，与最近的复数主语 the students 一致，用 were。" },
+        { c: "语法", q: "If I ______ you, I would think twice before deciding.", o: ["am", "was", "were", "be"], a: 2, e: "与现在事实相反的虚拟语气，if 从句中 be 一律用 were。" },
+        { c: "语法", q: "The new library ______ last year and has been popular ever since.", o: ["built", "was built", "has built", "builds"], a: 1, e: "图书馆是被建成的，用被动；last year 是明确过去时间，用一般过去时 was built。" },
+        { c: "语法", q: "______ his homework, Tom went out to play football.", o: ["Finish", "Finished", "Having finished", "To finishing"], a: 2, e: "先完成作业再出去玩，动作有先后，用现在分词完成式 Having finished。" },
+        { c: "语法", q: "Never ______ such a difficult examination before.", o: ["I have taken", "have I taken", "I took", "did I took"], a: 1, e: "否定副词 Never 句首要部分倒装：助动词 have 提前，即 have I taken。" },
+        { c: "语法", q: "The teacher suggested that the meeting ______ postponed.", o: ["is", "be", "was", "will be"], a: 1, e: "suggest 表示「建议」时，that 从句用虚拟语气 (should) be，should 可省略，故用 be。" },
+        { c: "语法", q: "It was not until midnight ______ the experiment was finished.", o: ["when", "that", "which", "then"], a: 1, e: "It was not until… that… 是强调句型，意为「直到半夜实验才完成」，固定用 that。" },
+        { c: "语法", q: "______ more time, he could have passed the examination.", o: ["Given", "Give", "Giving to", "To give"], a: 0, e: "Given more time 意为「如果当时多给些时间」，Given 在此为介词性用法，与主句虚拟语气 could have passed 呼应。" },
+        { c: "语法", q: "The problem ______ at the meeting yesterday is important.", o: ["discussing", "discussed", "discuss", "to discussing"], a: 1, e: "问题是被讨论的，过去分词 discussed 作后置定语，相当于 which was discussed。" }
+      ];
+
+      /* ================= 英语：阅读 B（段落排序 / 小标题式练习） ================= */
+      var ENG_B = [
+        { p: "Passage: How to choose a research topic\n[Paragraph A] Finally, discuss your plan with your supervisor, whose experience can help you avoid dead ends.\n[Paragraph B] A good topic begins with curiosity: list the questions that genuinely puzzle you.\n[Paragraph C] Next, check what has already been done; a topic with no literature at all may leave you without guidance.\n[Paragraph D] Then narrow the question until it can be answered with the data and time you actually have.", items: [
+          { q: "What is the correct order of the four paragraphs?", o: ["B → C → D → A", "A → B → C → D", "B → D → C → A", "C → B → D → A"], a: 0, e: "逻辑链：先由好奇心列出问题（B），再查已有文献（C），然后把问题收窄到可操作（D，Then），最后与导师讨论（A，Finally）。衔接词 Next/Then/Finally 是关键线索。" },
+          { q: "Paragraph A mainly tells readers to ______.", o: ["list puzzling questions", "seek advice from a supervisor", "check the literature", "collect data first"], a: 1, e: "A 段核心动作是 discuss your plan with your supervisor——向导师请教。" },
+          { q: "According to Paragraph C, a topic with no literature may ______.", o: ["be the most original", "leave the researcher without guidance", "guarantee success", "save a lot of time"], a: 1, e: "原文：a topic with no literature at all may leave you without guidance。没有文献意味着缺少可借鉴的指导。" },
+          { q: "Paragraph D emphasizes that a topic should be ______.", o: ["as broad as possible", "famous", "feasible with available data and time", "chosen by the supervisor"], a: 2, e: "narrow the question until it can be answered with the data and time you actually have——可行性是 D 段要点。" },
+          { q: "The passage is most likely written for ______.", o: ["journal editors", "beginning researchers", "librarians", "exam designers"], a: 1, e: "全文是给初做研究者选题的操作建议，受众为 beginning researchers。" } ] },
+        { p: "Passage: The habit of daily writing\nMany professional writers treat writing as a job rather than a moment of inspiration. They set a fixed time each day and produce a set number of words, however rough. Rough drafts are not failures; they are raw material. Revision, done later with a cool head, is where most of the real writing happens. Waiting for the perfect mood, by contrast, usually produces nothing at all.", items: [
+          { q: "According to the passage, professional writers mainly rely on ______.", o: ["sudden inspiration", "a fixed daily routine", "expensive tools", "quiet offices"], a: 1, e: "They set a fixed time each day and produce a set number of words——靠固定日程而非灵感。" },
+          { q: "Rough drafts are described as ______.", o: ["failures to be thrown away", "raw material for later work", "the final product", "a waste of time"], a: 1, e: "原文：they are raw material。草稿是后续修改的原材料。" },
+          { q: "Most of the real writing, according to the author, happens during ______.", o: ["the first draft", "revision", "waiting", "printing"], a: 1, e: "Revision… is where most of the real writing happens。修改阶段才是写作的主要发生地。" },
+          { q: "Waiting for the perfect mood usually leads to ______.", o: ["masterpieces", "producing nothing", "faster drafts", "better habits"], a: 1, e: "原文：usually produces nothing at all。等灵感往往一无所获。" },
+          { q: "The passage mainly advises writers to ______.", o: ["write only when inspired", "build a daily writing habit", "avoid revision", "publish drafts immediately"], a: 1, e: "全文倡导把写作变成日常习惯，主旨为 B。" } ] }
+      ];
+
+      /* ================= 英语：翻译（主观）与写作（主观） ================= */
+      var ENG_TRANS = [
+        { q: "翻译：The more you read, the better you will understand how the language is actually used.", ref: "参考译文：读得越多，你就越能理解这门语言在实际中是如何运用的。\n要点：the more… the better…「越……越……」结构；actually used 译为「实际运用」。" },
+        { q: "翻译：It is widely believed that practice, rather than talent, is the key to mastering a foreign language.", ref: "参考译文：人们普遍认为，掌握一门外语的关键在于练习，而不是天赋。\n要点：It is widely believed that…「人们普遍认为」；rather than「而不是」。" },
+        { q: "翻译：Only by working together can we solve problems that no single country can handle alone.", ref: "参考译文：只有通力合作，我们才能解决任何单个国家都无法独自应对的问题。\n要点：Only by… can we… 部分倒装，「只有……才能……」；handle alone「独自应对」。" },
+        { q: "翻译：With the development of technology, the way people read has changed greatly in the past decade.", ref: "参考译文：随着科技的发展，过去十年间人们的阅读方式发生了很大变化。\n要点：With the development of…「随着……的发展」；in the past decade「在过去十年间」，谓语用现在完成时 has changed。" },
+        { q: "翻译：Students should be encouraged to ask questions, even when the questions seem simple.", ref: "参考译文：应当鼓励学生提出问题，哪怕这些问题看起来很简单。\n要点：be encouraged to do「被鼓励做某事」；even when「哪怕、即使」引导让步。" },
+        { q: "翻译：The book, which was published last year, has already been translated into twenty languages.", ref: "参考译文：这本书去年出版，现已被译成二十种语言。\n要点：which 引导非限制性定语从句，可译为并列分句；has been translated 被动语态「已被译成」。" },
+        { q: "翻译：What matters most is not how much you know, but how well you can use what you know.", ref: "参考译文：最重要的不是你知道多少，而是你能多好地运用你所知道的东西。\n要点：not… but…「不是……而是……」；what you know 名词性从句「你所知道的」。" },
+        { q: "翻译：Hard as the task may seem, it can be finished on time if we plan carefully.", ref: "参考译文：尽管这项任务看似艰难，但只要我们仔细规划，就能按时完成。\n要点：Hard as… may seem 是 as 引导的让步倒装，「尽管……」；if 条件句「只要」。" }
+      ];
+      var ENG_WRITE = [
+        { q: "写作（小作文）：You are applying for a scholarship. Write a letter to the university describing your study plan and why you deserve the scholarship. Write about 100 words.", ref: "参考范文：\nDear Sir or Madam,\nI am writing to apply for the scholarship offered by your university. As a junior majoring in computer science, I have ranked among the top five in my class for two years. If awarded the scholarship, I plan to focus on artificial intelligence courses and join a research project in my final year. The financial support would allow me to devote more time to study instead of part-time jobs. I would be most grateful if my application could be considered.\nYours faithfully,\nLi Ming\n要点：申请信格式（称呼、正文、落款 Li Ming）；内容三段：申请目的—个人成绩—学习计划与感谢。" },
+        { q: "写作（大作文）：Write an essay of about 160–200 words on the importance of persistence, based on your own experience or observations.", ref: "参考范文要点：\n首段点题：Persistence, rather than talent, decides how far a person can go.\n主体两段：① 举例（如备考期间每日坚持复习，前期进步慢但后期提分明显）；② 分析原因：坚持把大目标拆成每日小进步，复利效应最终显现。\n结尾升华：Success rarely comes in a single leap; it is built, day by day, by those who refuse to quit.\n注意：字数 160–200，三段式，例子要具体，避免空喊口号。" },
+        { q: "写作（大作文）：Write an essay of about 160–200 words on the advantages and disadvantages of online learning.", ref: "参考范文要点：\n首段：Online learning has become part of daily study, and its effects are two-sided.\n主体：优点——时间灵活、可反复观看、资源丰富；缺点——缺少监督、自律要求高、互动与实践不足。\n结尾表态：The wisest approach is to combine online courses with classroom learning, using each to make up for the other.\n注意：优缺点各一段、篇幅均衡，结尾给出折中结论。" },
+        { q: "写作（小作文）：Write a notice informing students that the library will extend its opening hours during the exam weeks. Write about 100 words.", ref: "参考范文：\nNOTICE\nTo help students prepare for the final examinations, the library will extend its opening hours from June 10 to June 30. During this period, the library will open at 7:30 a.m. and close at 11:30 p.m. Reading rooms on the third floor will remain open throughout the day. Students are reminded to keep quiet and take their belongings when leaving.\nLibrary\nJune 5\n要点：通知格式（标题 NOTICE、正文、落款与日期）；信息完整：时间段、开闭馆时间、注意事项。" }
+      ];
+
+      /* ================= 政治：单选题库 ================= */
+      var POL_SINGLE = [
+        { c: "马原", q: "唯物辩证法的实质和核心是（ ）", o: ["对立统一规律", "质量互变规律", "否定之否定规律", "普遍联系的观点"], a: 0, e: "对立统一规律揭示事物发展的源泉和动力，是唯物辩证法的实质和核心；质量互变规律揭示发展的状态和形式，否定之否定规律揭示发展的方向和道路。" },
+        { c: "马原", q: "哲学的基本问题是（ ）", o: ["思维和存在的关系问题", "实践和认识的关系问题", "物质和运动的关系问题", "存在和虚无的关系问题"], a: 0, e: "哲学的基本问题是思维和存在的关系问题，即意识和物质的关系问题。" },
+        { c: "马原", q: "实践是检验真理的唯一标准，这主要是由（ ）", o: ["真理的本性和实践的特点决定的", "人的认识能力决定的", "社会历史条件决定的", "科学技术水平决定的"], a: 0, e: "真理是主观与客观相符合；只有实践兼具主观属性又能联系主客观，才能充当检验标准。标准表述即「真理的本性和实践的特点」。" },
+        { c: "马原", q: "检验真理的唯一标准是（ ）", o: ["实践", "理论", "逻辑", "历史"], a: 0, e: "实践是检验真理的唯一标准。" },
+        { c: "马原", q: "社会存在决定社会意识，其中社会存在最主要、最根本的内容是（ ）", o: ["地理环境", "人口因素", "物质资料的生产方式", "政治上层建筑"], a: 2, e: "地理环境和人口是社会存在的组成部分和必要条件，但起决定作用的是物质资料的生产方式。" },
+        { c: "马原", q: "剩余价值的真正来源是（ ）", o: ["商品流通领域", "雇佣工人的剩余劳动", "资本家的经营管理", "科学技术的应用"], a: 1, e: "流通领域不产生价值增殖。剩余价值是雇佣工人剩余劳动时间创造的、超过劳动力价值的那部分价值。" },
+        { c: "马原", q: "马克思主义哲学认为，物质的唯一特性是（ ）", o: ["运动", "客观实在性", "可知性", "具体性"], a: 1, e: "列宁的物质定义：物质是标志客观实在的哲学范畴，客观实在性是物质的唯一特性。运动是物质的存在方式。" },
+        { c: "马原", q: "划分唯物主义和唯心主义的唯一标准是（ ）", o: ["物质和意识何者为第一性的问题", "是否承认世界是运动发展的", "是否承认真理的客观性", "是否承认社会存在决定社会意识"], a: 0, e: "哲学基本问题第一方面——思维与存在何者为第一性——是划分唯物主义与唯心主义的唯一标准；第二方面是划分可知论与不可知论的标准。" },
+        { c: "马原", q: "唯物辩证法认为，事物发展的动力是（ ）", o: ["事物外部的推动", "事物内部的矛盾性", "人的主观意志", "环境的变化"], a: 1, e: "矛盾是事物发展的源泉和动力，内因是事物变化发展的根据，外因是条件。事物内部的矛盾性是发展的根本动力。" },
+        { c: "马原", q: "量变和质变的关系是（ ）", o: ["量变是质变的必要准备，质变是量变的必然结果", "量变比质变更重要", "质变不需要量变积累", "量变和质变互不相关"], a: 0, e: "量变是质变的必要准备，质变是量变的必然结果，质变又为新的量变开辟道路。割裂二者会导致激变论或庸俗进化论。" },
+        { c: "马原", q: "真理的客观性是指（ ）", o: ["真理不依赖于人的意识而存在的内容", "真理是多数人公认的道理", "真理是权威的结论", "真理的形式是客观的"], a: 0, e: "真理的客观性指真理的内容是对客观事物及其规律的正确反映，不以人的意志为转移；真理的形式是主观的。公认、权威都不是真理标准。" },
+        { c: "马原", q: "生产力中最活跃的因素是（ ）", o: ["劳动资料", "劳动对象", "劳动者", "生产工具"], a: 2, e: "生产力包括劳动者、劳动资料、劳动对象，其中劳动者是最活跃的因素，生产工具是生产力发展水平的重要标志。" },
+        { c: "马原", q: "上层建筑的核心是（ ）", o: ["国家政权", "政治法律制度", "社会意识形态", "政党组织"], a: 0, e: "上层建筑包括政治上层建筑和观念上层建筑，国家政权是政治上层建筑的核心。" },
+        { c: "马原", q: "商品的二因素是（ ）", o: ["价值与交换价值", "使用价值与价值", "具体劳动与抽象劳动", "私人劳动与社会劳动"], a: 1, e: "商品是使用价值与价值的统一体；劳动的二重性（具体劳动与抽象劳动）是理解商品二因素的钥匙。" },
+        { c: "马原", q: "资本主义经济危机的实质是（ ）", o: ["生产绝对过剩", "生产相对过剩", "消费过度", "产品质量下降"], a: 1, e: "经济危机的实质是生产相对过剩——相对于劳动人民有支付能力的需求而言的过剩，而非绝对过剩。" },
+        { c: "马原", q: "认识的本质是主体对客体的（ ）", o: ["直观反映", "能动反映", "机械反映", "消极接受"], a: 1, e: "辩证唯物主义认识论认为认识是主体对客体的能动反映，这一能动性以实践为基础，是对旧唯物主义直观反映论的超越。" },
+        { c: "马原", q: "人民群众是历史的创造者，因为人民群众是（ ）", o: ["社会物质财富的创造者、社会精神财富的创造者、社会变革的决定力量", "人数最多的群体", "永远正确的群体", "不需要领导的群体"], a: 0, e: "教材标准表述：人民群众是社会物质财富的创造者、精神财富的创造者、社会变革的决定力量。B、C、D 均不是教材依据。" },
+        { c: "毛中特", q: "中国特色社会主义最本质的特征是（ ）", o: ["人民当家作主", "中国共产党领导", "解放和发展生产力", "实现共同富裕"], a: 1, e: "「中国共产党领导是中国特色社会主义最本质的特征」是写入党章和宪法的重要论断，也是中国特色社会主义制度的最大优势。" },
+        { c: "毛中特", q: "中国共产党人的初心和使命是（ ）", o: ["为中国人民谋幸福，为中华民族谋复兴", "实现共产主义", "全面建成小康社会", "推进改革开放"], a: 0, e: "初心和使命是为中国人民谋幸福，为中华民族谋复兴。" },
+        { c: "毛中特", q: "新发展理念的内容是（ ）", o: ["创新、协调、绿色、开放、共享", "富强、民主、文明、和谐", "自由、平等、公正、法治", "爱国、敬业、诚信、友善"], a: 0, e: "新发展理念：创新、协调、绿色、开放、共享。B、C、D 是社会主义核心价值观三个层面的内容，注意区分。" },
+        { c: "毛中特", q: "全面深化改革的总目标是（ ）", o: ["完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化", "全面建成社会主义现代化强国", "实现全体人民共同富裕", "建成现代化经济体系"], a: 0, e: "总目标两句话：完善和发展中国特色社会主义制度（根本方向），推进国家治理体系和治理能力现代化（实现路径）。" },
+        { c: "毛中特", q: "社会主义核心价值观中，属于国家层面价值目标的是（ ）", o: ["富强、民主、文明、和谐", "自由、平等、公正、法治", "爱国、敬业、诚信、友善", "和平、发展、合作、共赢"], a: 0, e: "国家层面：富强、民主、文明、和谐；社会层面：自由、平等、公正、法治；公民个人层面：爱国、敬业、诚信、友善。" },
+        { c: "毛中特", q: "我国社会主义初级阶段的基本经济制度是（ ）", o: ["公有制为主体、多种所有制经济共同发展", "按劳分配为主体、多种分配方式并存", "社会主义市场经济体制", "人民代表大会制度"], a: 0, e: "基本经济制度是公有制为主体、多种所有制经济共同发展。B 是分配制度，C 是经济体制，D 是根本政治制度。" },
+        { c: "毛中特", q: "标志着我国进入社会主义社会的是（ ）", o: ["中华人民共和国成立", "社会主义改造基本完成", "改革开放开始", "家庭联产承包责任制推行"], a: 1, e: "1956 年社会主义改造基本完成，社会主义基本制度确立，我国进入社会主义社会。新中国成立时是新民主主义社会。" },
+        { c: "毛中特", q: "党在社会主义初级阶段基本路线的核心内容概括为（ ）", o: ["一个中心、两个基本点", "四项基本原则", "改革开放", "共同富裕"], a: 0, e: "基本路线：以经济建设为中心，坚持四项基本原则，坚持改革开放。核心内容即「一个中心、两个基本点」。" },
+        { c: "毛中特", q: "我国改革开放的标志性起点是（ ）", o: ["1978 年党的十一届三中全会", "1982 年党的十二大", "1992 年邓小平南方谈话", "2001 年加入世界贸易组织"], a: 0, e: "1978 年十一届三中全会作出把工作中心转移到经济建设上来、实行改革开放的历史性决策，是改革开放的标志性起点。" },
+        { c: "毛中特", q: "中国特色社会主义事业的总体布局是（ ）", o: ["四位一体", "五位一体", "两个文明一起抓", "三位一体"], a: 1, e: "总体布局是经济建设、政治建设、文化建设、社会建设、生态文明建设「五位一体」；战略布局是「四个全面」。两者常成对考查。" },
+        { c: "毛中特", q: "我国的根本政治制度是（ ）", o: ["人民代表大会制度", "多党合作和政治协商制度", "民族区域自治制度", "基层群众自治制度"], a: 0, e: "人民代表大会制度是我国的根本政治制度；其余三项是基本政治制度。" },
+        { c: "毛中特", q: "毛泽东思想活的灵魂是（ ）", o: ["实事求是、群众路线、独立自主", "武装斗争、统一战线、党的建设", "理论联系实际", "批评与自我批评"], a: 0, e: "毛泽东思想活的灵魂是实事求是、群众路线、独立自主。B 是党在中国革命中战胜敌人的三大法宝，不要混淆。" },
+        { c: "毛中特", q: "邓小平理论的精髓是（ ）", o: ["解放思想、实事求是", "发展才是硬道理", "三个有利于", "社会主义市场经济"], a: 0, e: "解放思想、实事求是是邓小平理论的精髓，也是党的思想路线核心内容的具体体现。" },
+        { c: "毛中特", q: "社会主义的本质是（ ）", o: ["公有制和按劳分配", "解放生产力，发展生产力，消灭剥削，消除两极分化，最终达到共同富裕", "计划经济", "平均分配"], a: 1, e: "邓小平关于社会主义本质的经典概括：解放生产力，发展生产力，消灭剥削，消除两极分化，最终达到共同富裕。" },
+        { c: "毛中特", q: "中国共产党的根本宗旨是（ ）", o: ["全心全意为人民服务", "解放和发展生产力", "实现共产主义", "从严治党"], a: 0, e: "全心全意为人民服务是党的根本宗旨，是党一切工作的出发点和落脚点。" },
+        { c: "史纲", q: "标志着中国新民主主义革命开端的历史事件是（ ）", o: ["辛亥革命", "五四运动", "中国共产党成立", "南昌起义"], a: 1, e: "1919 年五四运动是旧民主主义革命向新民主主义革命转变的转折点，标志着新民主主义革命的开端。" },
+        { c: "史纲", q: "遵义会议召开于（ ）", o: ["1931 年", "1935 年", "1937 年", "1945 年"], a: 1, e: "1935 年 1 月遵义会议在长征途中召开，事实上确立了毛泽东在党中央和红军的领导地位，是党的历史上生死攸关的转折点。" },
+        { c: "史纲", q: "结束了中国两千多年封建君主专制制度的革命是（ ）", o: ["戊戌变法", "辛亥革命", "新文化运动", "五四运动"], a: 1, e: "1911 年辛亥革命推翻清王朝，结束了两千多年的封建君主专制制度，建立了中国历史上第一个资产阶级共和政府。" },
+        { c: "史纲", q: "中国共产党第一次全国代表大会召开的年份是（ ）", o: ["1919 年", "1920 年", "1921 年", "1922 年"], a: 2, e: "1921 年 7 月中共一大召开，宣告中国共产党正式成立。1919 年是五四运动，1922 年二大制定民主革命纲领。" },
+        { c: "史纲", q: "1949 年中华人民共和国的成立，标志着中国（ ）", o: ["进入了社会主义社会", "结束了半殖民地半封建社会的历史", "完成了社会主义改造", "进入了共产主义社会"], a: 1, e: "新中国成立结束了半殖民地半封建社会的历史；此时是新民主主义社会，社会主义改造 1956 年才基本完成。" },
+        { c: "史纲", q: "近代中国社会的主要矛盾是（ ）", o: ["地主阶级与农民阶级的矛盾", "帝国主义与中华民族的矛盾、封建主义与人民大众的矛盾", "资产阶级与无产阶级的矛盾", "官僚资本与民族资本的矛盾"], a: 1, e: "半殖民地半封建社会的主要矛盾是帝国主义与中华民族的矛盾、封建主义与人民大众的矛盾，其中前者是最主要的矛盾。" },
+        { c: "史纲", q: "中国工人阶级第一次以独立的姿态登上政治舞台的事件是（ ）", o: ["五四运动", "京汉铁路工人大罢工", "五卅运动", "省港大罢工"], a: 0, e: "五四运动中，工人阶级以独立的力量登上政治舞台，开始成为运动的主力，这是中国新民主主义革命区别于旧民主主义革命的重要标志之一。" },
+        { c: "史纲", q: "中国共产党成立后的第一个党纲是在哪次会议上通过的（ ）", o: ["中共一大", "中共二大", "中共三大", "中共七大"], a: 0, e: "1921 年中共一大通过了党的第一个纲领，确定党的名称为「中国共产党」，奋斗目标是推翻资产阶级政权、实现共产主义。" },
+        { c: "史纲", q: "打响武装反抗国民党反动派第一枪的起义是（ ）", o: ["秋收起义", "广州起义", "南昌起义", "平江起义"], a: 2, e: "1927 年 8 月 1 日南昌起义打响了武装反抗国民党反动派的第一枪，标志着中国共产党独立领导革命战争、创建人民军队的开始。" },
+        { c: "史纲", q: "毛泽东思想被确立为党的指导思想是在（ ）", o: ["遵义会议", "中共六大", "中共七大", "中共八大"], a: 2, e: "1945 年中共七大把毛泽东思想确立为党的指导思想并写入党章，这是七大的历史性贡献之一。" },
+        { c: "史纲", q: "抗日战争胜利的时间是（ ）", o: ["1943 年", "1944 年", "1945 年", "1946 年"], a: 2, e: "1945 年 9 月 2 日日本签署投降书，9 月 3 日成为中国人民抗日战争胜利纪念日。" },
+        { c: "史纲", q: "近代中国第一个不平等条约是（ ）", o: ["《北京条约》", "《南京条约》", "《马关条约》", "《辛丑条约》"], a: 1, e: "1842 年中英《南京条约》是近代中国第一个不平等条约，中国开始沦为半殖民地半封建社会。" },
+        { c: "史纲", q: "中国共产党成立于（ ）年。", o: ["1919", "1921", "1927", "1949"], a: 1, e: "中国共产党成立于 1921 年 7 月。" },
+        { c: "思修", q: "社会主义道德建设的核心是（ ）", o: ["集体主义", "为人民服务", "诚实守信", "爱国主义"], a: 1, e: "社会主义道德建设以「为人民服务」为核心、以「集体主义」为原则。核心与原则是两个高频易混考点。" },
+        { c: "思修", q: "社会主义核心价值观国家层面的价值目标是（ ）", o: ["富强、民主、文明、和谐", "自由、平等、公正、法治", "爱国、敬业、诚信、友善", "富强、自由、爱国、敬业"], a: 0, e: "国家层面：富强、民主、文明、和谐；社会层面：自由、平等、公正、法治；公民个人层面：爱国、敬业、诚信、友善。" },
+        { c: "思修", q: "衡量人生价值的根本尺度是（ ）", o: ["个人获得荣誉的多少", "个人对社会和他人的责任与贡献", "个人收入水平的高低", "个人自我价值实现的程度"], a: 1, e: "社会价值是衡量人生价值的根本尺度，看对社会和他人的责任与贡献，而不是索取了多少。" },
+        { c: "思修", q: "坚持依法治国首先要坚持（ ）", o: ["科学立法", "严格执法", "依宪治国", "全民守法"], a: 2, e: "「坚持依法治国首先要坚持依宪治国，坚持依法执政首先要坚持依宪执政。」宪法是根本法，依宪治国是首要要求。" },
+        { c: "思修", q: "现阶段我国各族人民的共同理想是（ ）", o: ["实现共产主义", "把我国建设成为富强民主文明和谐美丽的社会主义现代化强国", "全面建成小康社会", "实现民族独立"], a: 1, e: "把我国建设成为富强民主文明和谐美丽的社会主义现代化强国是现阶段共同理想；实现共产主义是最高理想。" },
+        { c: "思修", q: "爱国主义的基本要求不包括（ ）", o: ["爱祖国的大好河山", "爱自己的骨肉同胞", "爱祖国的灿烂文化", "爱一切外国文化"], a: 3, e: "爱国主义基本要求：爱祖国大好河山、爱骨肉同胞、爱祖国灿烂文化、爱自己的国家。对外国文化应借鉴优秀成果而非「爱一切」。" },
+        { c: "思修", q: "法律区别于道德等其他社会规范的最主要特征是（ ）", o: ["由国家强制力保证实施", "靠社会舆论维持", "约定俗成", "由政党制定"], a: 0, e: "法律是由国家制定或认可、并由国家强制力保证实施的行为规范，强制力是其区别于道德、习惯等规范的最主要特征。" },
+        { c: "思修", q: "宪法规定，中华人民共和国的首都是（ ）", o: ["南京", "北京", "西安", "上海"], a: 1, e: "《宪法》第一百四十三条：中华人民共和国首都是北京。这类常识性宪法条文偶有考查。" },
+        { c: "思修", q: "我国的根本大法、国家各项制度和法律法规的总依据是（ ）", o: ["民法典", "刑法", "宪法", "行政法"], a: 2, e: "宪法是国家的根本法，具有最高法律效力，是治国安邦的总章程和一切法律法规的总依据。" },
+        { c: "思修", q: "社会主义道德建设的原则是（ ）", o: ["个人主义", "集体主义", "利己主义", "平均主义"], a: 1, e: "与「核心是为人民服务」成对记忆：社会主义道德建设以集体主义为原则。" },
+        { c: "思修", q: "在人生价值中，居于支配地位的是（ ）", o: ["自我价值", "社会价值", "物质价值", "精神价值"], a: 1, e: "人生价值包括自我价值与社会价值，社会价值居于支配地位，衡量人生价值的根本尺度也是社会价值。" },
+        { c: "思修", q: "法治思维的基本内容中，居于首要地位的是（ ）", o: ["法律至上", "权力制约", "公平正义", "权利保障"], a: 0, e: "法治思维以法律至上为首要内容，其余还有权力制约、公平正义、权利保障、程序正当。" },
+        { c: "思修", q: "中华民族精神的核心是（ ）", o: ["民族精神", "时代精神", "爱国主义", "改革创新"], a: 2, e: "爱国主义是中华民族精神的核心，是中国精神的集中体现；改革创新是时代精神的核心。两个「核心」注意区分。" },
+        { c: "毛中特", q: "新发展理念中，着力解决发展动力问题的是（ ）", o: ["创新", "协调", "绿色", "共享"], a: 0, e: "创新解决发展动力问题，协调解决发展不平衡问题，绿色解决人与自然和谐问题，开放解决内外联动问题，共享解决社会公平正义问题。" },
+        { c: "毛中特", q: "坚持和发展中国特色社会主义的总任务是（ ）", o: ["实现社会主义现代化和中华民族伟大复兴", "全面建成小康社会", "实现共同富裕", "建成社会主义现代化强国即可"], a: 0, e: "总任务是实现社会主义现代化和中华民族伟大复兴：先全面建成小康社会，再分两步走建成社会主义现代化强国。" }
+      ];
+
+      /* ================= 政治：多选题库（a 为正确选项下标数组） ================= */
+      var POL_MULTI = [
+        { c: "马原", q: "下列属于唯物辩证法总特征的有（ ）", o: ["普遍联系的观点", "永恒发展的观点", "形而上学的观点", "孤立静止的观点"], a: [0, 1], e: "唯物辩证法的总特征是普遍联系和永恒发展的观点。孤立、静止、片面是形而上学的特征，与辩证法相对立。" },
+        { c: "马原", q: "矛盾的特殊性表现在（ ）", o: ["不同事物的矛盾各有其特点", "同一事物的矛盾在不同发展阶段各有其特点", "构成事物的诸多矛盾以及每一矛盾的不同方面各有不同的性质、地位和作用", "矛盾无处不在、无时不有"], a: [0, 1, 2], e: "前三项都是矛盾特殊性的具体表现；D 是矛盾的普遍性（共性），不是特殊性。具体问题具体分析是马克思主义活的灵魂。" },
+        { c: "马原", q: "实践的基本形式包括（ ）", o: ["物质生产实践", "社会政治实践", "科学文化实践", "纯粹的思维活动"], a: [0, 1, 2], e: "实践的三种基本形式：物质生产实践（最基本）、社会政治实践、科学文化实践。纯粹思维活动不直接改造客观世界，不属于实践。" },
+        { c: "马原", q: "下列属于货币职能的有（ ）", o: ["价值尺度", "流通手段", "贮藏手段", "支付手段"], a: [0, 1, 2, 3], e: "货币五大职能：价值尺度、流通手段、贮藏手段、支付手段、世界货币。本题四项全部属于货币职能。" },
+        { c: "马原", q: "真理的绝对性和相对性之间的关系是（ ）", o: ["任何真理都是绝对与相对的统一", "相对之中蕴含绝对", "绝对寓于相对之中", "真理的发展是由相对走向绝对的过程"], a: [0, 1, 2, 3], e: "四项都是教材标准表述：任何真理都是绝对性和相对性的统一，相对蕴含绝对，绝对寓于相对，真理发展是相对走向绝对的过程。" },
+        { c: "马原", q: "影响资本周转速度的因素有（ ）", o: ["生产时间的长短", "流通时间的长短", "固定资本与流动资本的比例", "资本家的人数"], a: [0, 1, 2], e: "资本周转速度与周转时间成反比，周转时间包括生产时间和流通时间；固定资本周转慢，其占比越高周转越慢。资本家人数与周转速度无关。" },
+        { c: "毛中特", q: "「四个全面」战略布局包括（ ）", o: ["全面建设社会主义现代化国家", "全面深化改革", "全面依法治国", "全面从严治党"], a: [0, 1, 2, 3], e: "「四个全面」：全面建设社会主义现代化国家、全面深化改革、全面依法治国、全面从严治党。四项全选。" },
+        { c: "毛中特", q: "社会主义核心价值观中属于社会层面价值取向的有（ ）", o: ["自由", "平等", "公正", "法治"], a: [0, 1, 2, 3], e: "社会层面：自由、平等、公正、法治，四项全选。国家层面是富强、民主、文明、和谐；个人层面是爱国、敬业、诚信、友善。" },
+        { c: "毛中特", q: "我国的基本政治制度包括（ ）", o: ["中国共产党领导的多党合作和政治协商制度", "民族区域自治制度", "基层群众自治制度", "人民代表大会制度"], a: [0, 1, 2], e: "基本政治制度是前三项；人民代表大会制度是根本政治制度，不属于基本政治制度。" },
+        { c: "史纲", q: "洋务运动的主要内容包括（ ）", o: ["兴办近代工业", "建立近代海军", "创办新式学堂", "废除科举制度"], a: [0, 1, 2], e: "洋务运动以「自强」「求富」为旗号，兴办军用与民用工业、建立北洋等海军、创办新式学堂并派遣留学生。废除科举是 1905 年清末新政的内容。" },
+        { c: "史纲", q: "中国共产党在新民主主义革命中战胜敌人的三大法宝是（ ）", o: ["统一战线", "武装斗争", "党的建设", "群众路线"], a: [0, 1, 2], e: "三大法宝：统一战线、武装斗争、党的建设，这是毛泽东在《〈共产党人〉发刊词》中的总结。群众路线是党的生命线和根本工作路线，不在三大法宝之列。" },
+        { c: "史纲", q: "下列事件发生在抗日战争时期的有（ ）", o: ["九一八事变", "西安事变", "百团大战", "渡江战役"], a: [0, 1, 2], e: "九一八事变（1931）揭开抗战序幕，西安事变（1936）推动抗日民族统一战线初步形成，百团大战（1940）是八路军发动的战役。渡江战役（1949）属解放战争时期。" },
+        { c: "史纲", q: "新中国成立初期面临的任务有（ ）", o: ["完成民主革命的遗留任务", "恢复国民经济", "巩固新生人民政权", "立即实现共产主义"], a: [0, 1, 2], e: "新中国成立初期要完成民主革命遗留任务、恢复国民经济、巩固新生政权。共产主义是长远奋斗目标，不可能「立即实现」。" },
+        { c: "思修", q: "宪法的基本原则包括（ ）", o: ["党的领导原则", "人民主权原则", "法治原则", "尊重和保障人权原则"], a: [0, 1, 2, 3], e: "我国宪法的基本原则共五项：党的领导、人民主权、法治、尊重和保障人权、民主集中制。本题四个选项均为宪法基本原则，全选。" },
+        { c: "思修", q: "下列属于法律权利的有（ ）", o: ["受教育权", "劳动权", "休息权", "选举权和被选举权"], a: [0, 1, 2, 3], e: "四项都是宪法规定的公民基本权利：受教育权、劳动权、休息权、选举权和被选举权（政治权利）。全选。" },
+        { c: "思修", q: "理想与现实的关系是（ ）", o: ["理想源于现实又高于现实", "理想与现实的矛盾是不可调和的", "把理想变为现实需要艰苦奋斗", "理想可以自动变为现实"], a: [0, 2], e: "理想源于现实又高于现实，二者的矛盾在实践中可以转化，把理想变为现实需要长期艰苦奋斗。B、D 说法错误。" },
+        { c: "思修", q: "爱国主义的时代价值包括（ ）", o: ["维护祖国统一和民族团结的纽带", "实现中华民族伟大复兴的动力", "个人实现人生价值的力量源泉", "排斥一切外来文化的依据"], a: [0, 1, 2], e: "前三项是教材列举的爱国主义时代价值。爱国主义不是狭隘民族主义，不能成为排斥外来优秀文化的依据。" },
+        { c: "马原", q: "下列现象中属于意识能动作用表现的有（ ）", o: ["意识活动具有目的性和计划性", "意识活动具有创造性", "意识对人体生理活动具有调节和控制作用", "意识能直接改变客观规律"], a: [0, 1, 2], e: "意识能动作用表现在目的性计划性、创造性、对生理活动的调节、通过实践改造世界。规律是客观的，意识不能直接改变规律本身。" }
+      ];
+
+      /* ================= 政治：材料分析题（主观） ================= */
+      var POL_SUB = [
+        { c: "马原", q: "材料：我国科研团队历经数千次实验才攻克一项关键技术，团队负责人说：「失败不是坏事，每次失败都排除了一个错误方向。」\n问题：运用量变与质变、否定之否定的相关原理，分析这段材料。", ref: "参考答案：\n① 量变与质变：数千次实验是量变的积累，技术攻克是质变的实现，说明量变是质变的必要准备、质变是量变的必然结果，要重视量的积累。\n② 否定之否定：每次失败都是对前一方案的否定，研发过程呈螺旋式上升，说明事物发展是前进性与曲折性的统一。\n③ 方法论：既要脚踏实地积累，又要抓住时机促成突破，反对激变论和庸俗进化论。" },
+        { c: "马原", q: "材料：某地干部说：「只要 GDP 上去，其他都好说。」结果环境污染严重，群众意见很大，后来不得不花更大代价治理。\n问题：用对立统一与具体问题具体分析的观点评析这一做法。", ref: "参考答案：\n① 对立统一：经济发展与环境保护是既对立又统一的矛盾，该干部只看一面、否认另一面，是形而上学的片面性。\n② 具体问题具体分析是马克思主义活的灵魂，要结合当地实际把握主要矛盾和矛盾的主要方面。\n③ 结论：应坚持两点论与重点论相统一，践行绿色发展理念，实现发展与保护的协调统一。" },
+        { c: "毛中特", q: "材料：近年来，我国新能源汽车产销量连续多年居世界第一，背后是完整的产业链、持续的技术创新和不断扩大的开放合作。\n问题：结合新发展理念，说明我国新能源汽车产业发展的经验。", ref: "参考答案：\n① 创新是第一动力：持续技术创新突破关键核心技术，对应创新发展解决动力问题。\n② 协调：完整产业链上下游协同，对应协调发展解决不平衡问题。\n③ 绿色：新能源汽车本身是绿色产业，对应绿色发展。\n④ 开放：扩大开放合作、利用全球市场，对应开放发展。\n⑤ 共享：产业发展成果惠及消费者和就业，对应共享发展。" },
+        { c: "毛中特", q: "材料：某村党支部带领村民发展特色种植，成立合作社，村民收入翻番，村集体也有了积累，村里还修了文化广场。\n问题：从党的领导和共同富裕角度分析这一案例。", ref: "参考答案：\n① 党的领导是中国特色社会主义最本质的特征，基层党组织发挥战斗堡垒作用是乡村发展的政治保证。\n② 共同富裕是社会主义的本质要求：合作社把小农户组织起来，实现先富带后富、逐步实现共同富裕。\n③ 物质富足与精神富有相统一：修文化广场体现物质文明和精神文明协调发展。" },
+        { c: "史纲", q: "材料：从 1840 年鸦片战争到 1949 年新中国成立，无数仁人志士探索救国道路：洋务运动、戊戌变法、辛亥革命相继失败，最终中国共产党领导人民取得了新民主主义革命的胜利。\n问题：为什么说中国共产党的成立是「开天辟地的大事变」？", ref: "参考答案：\n① 此前的探索失败说明旧式的农民战争、资产阶级改良与革命都不能完成救国任务，中国迫切需要新的领导力量和科学理论。\n② 中国共产党以马克思主义为指导、以实现共产主义为目标，给中国人民指明了斗争目标和走向胜利的道路。\n③ 党的成立使中国革命有了坚强的领导核心，中国革命的面貌从此焕然一新。" },
+        { c: "史纲", q: "材料：1935 年遵义会议后，红军四渡赤水、巧渡金沙江，摆脱了敌人的重兵围堵，最终胜利完成长征。\n问题：遵义会议的历史意义是什么？长征精神对今天有何启示？", ref: "参考答案：\n① 遵义会议事实上确立了毛泽东在党中央和红军的领导地位，开始确立以毛泽东同志为主要代表的马克思主义正确路线在党中央的领导地位，是党的历史上生死攸关的转折点。\n② 启示：坚持党的领导、坚定理想信念、坚持独立自主和实事求是，是战胜一切困难的重要法宝。" },
+        { c: "思修", q: "材料：一位大学生把大部分时间花在打游戏上，挂了三门课，却抱怨「大学学的知识工作后都用不上，读书无用」。\n问题：结合人生价值与理想信念，谈谈你的看法。", ref: "参考答案：\n① 人生价值是自我价值与社会价值的统一，衡量根本尺度是对社会和他人的责任与贡献；把个人享受置于一切之上必然导致人生价值的落空。\n② 理想信念是精神之「钙」，大学生应把个人理想融入社会共同理想，明确学习目的。\n③ 把理想变为现实需要艰苦奋斗，应珍惜大学时光、端正学习态度，用实际行动纠正「读书无用」的错误认识。" },
+        { c: "思修", q: "材料：某网红为博流量在网上编造谣言，造成恶劣社会影响，最终被依法追究责任。\n问题：运用法治思维分析：为什么网络空间不是「法外之地」？", ref: "参考答案：\n① 法律至上：一切组织和个人都必须在宪法法律范围内活动，网络行为同样受法律规范。\n② 权利与义务相统一：言论自由是法定权利，但行使权利不得损害国家、社会、集体利益和他人合法权利。\n③ 公民应树立法治思维，依法行使权利、理性表达诉求，自觉维护网络空间秩序。" }
+      ];
+
+      /* ================= 408：参数化客观题生成器 ================= */
+      function csGen(rng) {
+        var kind = Math.floor(rng() * 10);
+        var a, b, res;
+        switch (kind) {
+          case 0: a = rngPick(rng, [5, 6, 8, 10]);
+            res = mkOpts(rng, String(a + 1), [String(a), String(a - 1), String(2 * a)]);
+            return { c: "数据结构", q: "一棵二叉树中有 " + a + " 个度为 2 的结点，则它的叶子结点个数为（ ）", o: res.o, a: res.a, e: "二叉树性质：叶子结点数 n₀ = 度为 2 的结点数 n₂ + 1 = " + a + " + 1 = " + (a + 1) + "，与度为 1 的结点数无关。" };
+          case 1: a = rngPick(rng, [31, 63, 100, 200]);
+            var leaf = a - Math.floor(a / 2);
+            res = mkOpts(rng, String(leaf), [String(Math.floor(a / 2)), String(a - 1), String(Math.ceil(a / 2) - 1)]);
+            return { c: "数据结构", q: "一棵完全二叉树共有 " + a + " 个结点，则它的叶子结点个数为（ ）", o: res.o, a: res.a, e: "完全二叉树中编号大于 ⌊" + a + "/2⌋ 的结点都是叶子，叶子数 = " + a + " − ⌊" + a + "/2⌋ = " + leaf + "。" };
+          case 2: a = rngPick(rng, [2, 4, 8]); b = rngPick(rng, [1, 2, 4]);
+            var cyc = 1 / (a * 1e9) * 1e9;
+            res = mkOpts(rng, fmtNum(1 / a) + " ns", [fmtNum(1 / a) + " μs", fmtNum(a) + " ns", fmtNum(1 / (a * 10)) + " ns"]);
+            return { c: "计组", q: "某计算机主频为 " + a + " GHz，则它的时钟周期为（ ）", o: res.o, a: res.a, e: "时钟周期 = 1 / 主频 = 1 / (" + a + "×10⁹) s = " + fmtNum(1 / a) + " ns。主频与时钟周期互为倒数。" };
+          case 3: a = rngPick(rng, [8, 16]);
+            res = mkOpts(rng, "−" + Math.pow(2, a - 1) + " ~ " + (Math.pow(2, a - 1) - 1), ["−" + (Math.pow(2, a - 1) - 1) + " ~ " + (Math.pow(2, a - 1) - 1), "0 ~ " + (Math.pow(2, a) - 1), "−" + Math.pow(2, a) + " ~ " + Math.pow(2, a)]);
+            return { c: "计组", q: a + " 位补码所能表示的整数范围是（ ）", o: res.o, a: res.a, e: "n 位补码表示范围为 −2ⁿ⁻¹ ~ 2ⁿ⁻¹ − 1，" + a + " 位即 −" + Math.pow(2, a - 1) + " ~ " + (Math.pow(2, a - 1) - 1) + "。补码负数比正数多一个。" };
+          case 4: a = rngPick(rng, [24, 25, 26]);
+            var hosts = Math.pow(2, 32 - a) - 2;
+            res = mkOpts(rng, String(hosts), [String(Math.pow(2, 32 - a)), String(hosts + 1), String(Math.pow(2, a) - 2)]);
+            return { c: "计网", q: "一个子网的掩码为 /" + a + "，则该子网最多可容纳的主机数为（ ）", o: res.o, a: res.a, e: "主机位共 32 − " + a + " = " + (32 - a) + " 位，地址总数 2^" + (32 - a) + " = " + Math.pow(2, 32 - a) + "，扣除网络地址和广播地址，可用主机数 = " + hosts + "。" };
+          case 5: a = rngPick(rng, [3, 4, 5]);
+            res = mkOpts(rng, String(Math.pow(2, a - 1)), [String(Math.pow(2, a)), String(a * 2), String(Math.pow(2, a) - 1)]);
+            return { c: "数据结构", q: "一棵满二叉树的第 " + a + " 层（根结点为第 1 层）最多有（ ）个结点", o: res.o, a: res.a, e: "满二叉树第 i 层结点数最多为 2^(i−1)，第 " + a + " 层最多 " + Math.pow(2, a - 1) + " 个；深度为 h 的满二叉树共有 2^h − 1 个结点。" };
+          case 6: a = rngPick(rng, [16, 32, 64]); b = rngPick(rng, [4, 8]);
+            var sets = a / b;
+            res = mkOpts(rng, String(sets), [String(a), String(a * b), String(a - b)]);
+            return { c: "计组", q: "某 Cache 共有 " + a + " 个块，采用 " + b + " 路组相联映射，则 Cache 共分为（ ）组", o: res.o, a: res.a, e: "组数 = 总块数 / 每组块数（路数） = " + a + " / " + b + " = " + sets + " 组。" };
+          case 7: a = rngPick(rng, [4, 5, 6]);
+            var total = Math.pow(2, a) - 1;
+            res = mkOpts(rng, String(total), [String(Math.pow(2, a)), String(a * a), String(total - 1)]);
+            return { c: "数据结构", q: "一棵深度为 " + a + " 的满二叉树（根结点深度为 1）共有（ ）个结点", o: res.o, a: res.a, e: "深度为 h 的满二叉树结点总数 = 2^h − 1 = " + total + "。" };
+          case 8: var combo = rngPick(rng, [[3, 6, 9], [3, 3, 6], [6, 3, 3]]);
+            var durs = combo, comp1 = durs[0], comp2 = durs[0] + durs[1], comp3 = durs[0] + durs[1] + durs[2];
+            var avg = (comp1 + comp2 + comp3) / 3;
+            res = mkOpts(rng, fmtNum(avg) + " ms", [fmtNum(avg + 2) + " ms", fmtNum(comp3) + " ms", fmtNum(avg - 2) + " ms"]);
+            return { c: "操作系统", q: "单道批处理系统中，三个作业依次运行，运行时间分别为 " + durs[0] + " ms、" + durs[1] + " ms、" + durs[2] + " ms（同时提交，按 FCFS 调度），则平均周转时间为（ ）", o: res.o, a: res.a, e: "FCFS 下三个作业的完成时刻依次为 " + comp1 + "、" + comp2 + "、" + comp3 + " ms（提交时刻为 0，周转时间 = 完成时刻）。平均周转时间 = (" + comp1 + " + " + comp2 + " + " + comp3 + ") / 3 = " + fmtNum(avg) + " ms。" };
+          default: var dataMb = rngPick(rng, [10, 20]); var bw = rngPick(rng, [10, 100]);
+            var tsec = dataMb / bw;
+            res = mkOpts(rng, fmtNum(tsec) + " s", [fmtNum(tsec * 10) + " s", fmtNum(tsec / 10) + " s", fmtNum(dataMb) + " s"]);
+            return { c: "计网", q: "一条带宽为 " + bw + " Mbps 的链路，要发送 " + dataMb + " Mb 的数据（不计传播时延），发送时延为（ ）", o: res.o, a: res.a, e: "发送时延 = 数据量 / 带宽 = " + dataMb + " Mb / " + bw + " Mbps = " + fmtNum(tsec) + " s。注意与传播时延区分：传播时延取决于距离和传播速度，与数据量无关。" };
+        }
+      }
+
+      /* ================= 408：概念题库 ================= */
+      var CS_CONCEPT = [
+        { c: "数据结构", q: "栈的运算特点是（ ）", o: ["先进先出", "后进先出", "随机存取", "按优先级出队"], a: 1, e: "栈只允许在栈顶插入和删除，后进先出（LIFO）；先进先出（FIFO）是队列的特点。" },
+        { c: "数据结构", q: "依次入栈 1、2、3，连续两次出栈得到的序列是（ ）", o: ["3, 2", "2, 3", "1, 2", "3, 1"], a: 0, e: "栈后进先出，先出 3 再出 2。" },
+        { c: "数据结构", q: "对二叉排序树进行（ ）遍历，可以得到按关键字递增排列的序列", o: ["先序", "中序", "后序", "层次"], a: 1, e: "二叉排序树左 < 根 < 右，中序遍历（左—根—右）恰好输出递增序列。" },
+        { c: "数据结构", q: "快速排序在平均情况下的时间复杂度是（ ）", o: ["O(n²)", "O(n)", "O(log n)", "O(n log n)"], a: 3, e: "快速排序平均 O(n log n)，最坏（基本有序）退化为 O(n²)，且不稳定。" },
+        { c: "数据结构", q: "Dijkstra 算法可以求解的问题是（ ）", o: ["最小生成树", "单源最短路径", "拓扑排序", "关键路径"], a: 1, e: "Dijkstra 求单源最短路径（边权非负）。最小生成树用 Prim/Kruskal；拓扑排序针对 AOV 网；关键路径针对 AOE 网。" },
+        { c: "数据结构", q: "在单链表中，已知指针 p 指向待删除结点的前驱结点，则删除该结点的时间复杂度为（ ）", o: ["O(1)", "O(n)", "O(n log n)", "O(n²)"], a: 0, e: "已知前驱时只需改前驱的 next 指针即可摘除，为 O(1)；链表删除的耗时主要在查找前驱上。" },
+        { c: "数据结构", q: "与顺序存储结构相比，链式存储结构的主要缺点是（ ）", o: ["插入速度慢", "删除速度慢", "不能随机存取", "存储密度高"], a: 2, e: "链表只能顺序访问、不能随机存取；其优点是插入删除方便，缺点还有要额外存指针、存储密度低。" },
+        { c: "数据结构", q: "下列排序算法中，时间复杂度不受初始序列影响、恒为 O(n log n) 的是（ ）", o: ["快速排序", "直接插入排序", "堆排序", "冒泡排序"], a: 2, e: "堆排序建堆 O(n)、每次调整 O(log n)，最好最坏都是 O(n log n)；快排最坏 O(n²)，插入和冒泡最好可达 O(n)。" },
+        { c: "数据结构", q: "冒泡排序对 10 个元素排序，最多比较（ ）次。", o: ["45", "50", "90", "100"], a: 0, e: "最多比较次数为 9+8+…+1=45 次。" },
+        { c: "数据结构", q: "哈希表处理冲突时，下列方法中属于「开放定址法」的是（ ）", o: ["链地址法", "线性探测法", "拉链法", "溢出区法"], a: 1, e: "线性探测法是开放定址法（冲突时按探测序列找下一个空位）；链地址法（拉链法）是单独链表法，不属于开放定址。" },
+        { c: "数据结构", q: "对长度为 n 的有序表进行折半查找，在最坏情况下的比较次数为（ ）", o: ["O(n)", "O(n²)", "O(log₂n)", "O(n log n)"], a: 2, e: "折半查找每次把查找范围缩小一半，判定树高约 log₂n + 1，最坏比较次数 O(log₂n)，但前提是顺序存储且有序。" },
+        { c: "数据结构", q: "循环队列中，队满的判定条件（数组大小为 m，front、rear 为队头队尾指针）通常是（ ）", o: ["rear == front", "(rear + 1) % m == front", "rear == m − 1", "front == 0"], a: 1, e: "循环队列牺牲一个存储单元区分队空与队满：队空 rear == front，队满 (rear + 1) % m == front。" },
+        { c: "数据结构", q: "KMP 算法中，next 数组的作用是（ ）", o: ["存放主串的长度", "指示模式串失配时滑动的位置", "存放匹配结果", "加速主串的读取"], a: 1, e: "KMP 利用模式串自身的部分匹配信息（next 数组），失配时主串指针不回退，模式串按 next 值滑动，时间复杂度 O(n + m)。" },
+        { c: "数据结构", q: "无向图的邻接矩阵具有的特点是（ ）", o: ["一定是稀疏矩阵", "是对称矩阵", "对角线元素全为 1", "每行元素和为偶数"], a: 1, e: "无向图中边 (i, j) 与 (j, i) 是同一条边，邻接矩阵关于主对角线对称；第 i 行元素之和等于顶点 i 的度。" },
+        { c: "计组", q: "引入 Cache 的主要目的是（ ）", o: ["扩大主存容量", "解决 CPU 与主存之间的速度不匹配问题", "提高外存的读写速度", "实现虚拟存储器"], a: 1, e: "Cache 依据局部性原理在 CPU 与主存间起缓冲作用，缓解速度差距；扩大容量是虚拟存储器的目的。" },
+        { c: "计组", q: "CPU 中程序计数器（PC）的作用是（ ）", o: ["存放正在执行的指令", "存放下一条要执行指令的地址", "暂存运算结果", "存放操作数地址"], a: 1, e: "PC 存放下一条要执行指令的地址；正在执行的指令存放在指令寄存器 IR 中。" },
+        { c: "计组", q: "采用 DMA 方式传送数据时，数据传送主要由（ ）", o: ["CPU 执行程序完成", "DMA 控制器完成", "中断处理程序完成", "操作系统内核完成"], a: 1, e: "DMA 由 DMA 控制器接管总线，在外设与主存间直接成批传送，CPU 只在开始和结束时介入，适合高速外设。" },
+        { c: "计组", q: "某机器字长 32 位，其中 1 位符号位，采用定点整数表示，则原码能表示的最小负数是（ ）", o: ["−(2³¹ − 1)", "−2³¹", "−(2³² − 1)", "−2³²"], a: 0, e: "原码数值位 31 位，最小负数 = −(2³¹ − 1)。注意补码的最小负数才是 −2³¹（补码比原码多表示一个负数）。" },
+        { c: "计组", q: "在指令流水线中，解决「数据相关」常用的方法是（ ）", o: ["增大 Cache 容量", "数据旁路（转发）技术", "提高主频", "增加寄存器数量"], a: 1, e: "数据旁路把前面指令的结果直接送到后面指令需要的部件，避免等待写回，是解决数据相关的常用方法；结构相关靠资源复制，控制相关靠分支预测。" },
+        { c: "计组", q: "浮点数尾数采用原码、基数为 2 时，规格化数的尾数最高数值位应为（ ）", o: ["0", "1", "任意", "与阶码相同"], a: 1, e: "原码规格化要求尾数最高数值位为 1（即 1/2 ≤ |尾数| < 1），以保证表示唯一并充分利用有效数字。" },
+        { c: "计组", q: "−1 的 8 位补码是（ ）", o: ["11111111", "10000001", "01111111", "11111110"], a: 0, e: "−1 的补码为全 1，即 11111111。" },
+        { c: "计组", q: "冯·诺依曼计算机结构的核心思想是（ ）", o: ["存储程序", "并行处理", "分布式计算", "量子计算"], a: 0, e: "冯·诺依曼结构的核心是存储程序：程序和数据以二进制形式存放在存储器中。" },
+        { c: "计组", q: "下列存储器中，存取速度最快的是（ ）", o: ["主存", "Cache", "寄存器", "固态硬盘"], a: 2, e: "存储层次速度由快到慢：寄存器 > Cache > 主存 > 外存（磁盘/固态硬盘），容量则相反。" },
+        { c: "计组", q: "中断向量表的作用是（ ）", o: ["存放中断处理程序的入口地址", "存放中断请求的优先级", "保存被中断程序的现场", "记录中断次数"], a: 0, e: "中断向量表按中断类型号存放各中断服务程序的入口地址，响应中断时据此跳转；现场保存靠堆栈完成。" },
+        { c: "操作系统", q: "下列哪一项不是死锁产生的必要条件（ ）", o: ["互斥条件", "请求和保持条件", "不可剥夺条件", "资源有序分配条件"], a: 3, e: "死锁四必要条件：互斥、请求和保持、不可剥夺、循环等待。按序分配资源是破坏循环等待的预防方法，不是死锁条件。" },
+        { c: "操作系统", q: "在页面置换算法中，FIFO（先进先出）算法可能出现的现象是（ ）", o: ["抖动（颠簸）", "Belady 异常", "饥饿", "死锁"], a: 1, e: "FIFO 可能出现 Belady 异常：物理块数增加反而缺页率上升。LRU、OPT 不会出现该现象。" },
+        { c: "操作系统", q: "进程由运行状态转为阻塞状态，原因可能是（ ）", o: ["时间片用完", "等待的 I/O 操作尚未完成", "被进程调度程序选中", "进程优先级被提高"], a: 1, e: "等待事件（I/O、资源）使进程主动阻塞；时间片用完转为就绪；被选中是由就绪转为运行。" },
+        { c: "操作系统", q: "进程的三种基本状态不包括（ ）", o: ["就绪", "运行", "阻塞", "挂起"], a: 3, e: "基本三态是就绪、运行、阻塞；挂起属于扩充状态。" },
+        { c: "操作系统", q: "进程的临界区是指（ ）", o: ["临界资源的集合", "进程中访问临界资源的那段代码", "一组信号量的集合", "进程控制块 PCB"], a: 1, e: "临界资源是一次只允许一个进程访问的资源；访问临界资源的那段代码叫临界区，对它的访问必须互斥。" },
+        { c: "操作系统", q: "下列进程调度算法中，可能使长作业长期得不到调度（饥饿）的是（ ）", o: ["先来先服务", "时间片轮转", "短作业优先", "多级反馈队列"], a: 2, e: "短作业优先总是先调度短作业，短作业源源不断时，长作业可能长期等待而饥饿。" },
+        { c: "操作系统", q: "信号量机制中，P 操作（wait）的作用是（ ）", o: ["使信号量值加 1", "使信号量值减 1，减后为负则进程阻塞", "释放所有资源", "唤醒所有进程"], a: 1, e: "P 操作：S 值减 1，若减后 S < 0 则当前进程阻塞；V 操作：S 值加 1，若 S ≤ 0 则唤醒一个等待进程。" },
+        { c: "操作系统", q: "文件系统中，文件的逻辑结构是指（ ）", o: ["文件在磁盘上的存放方式", "用户看到的文件组织形式", "文件目录的结构", "文件的物理块分布"], a: 1, e: "逻辑结构是用户视角下文件的组织形式（流式、记录式等），与存储介质无关；物理结构才是文件在磁盘上的存放方式。" },
+        { c: "操作系统", q: "虚拟存储器得以实现的基础是程序的（ ）", o: ["局部性原理", "模块化原理", "并发性", "共享性"], a: 0, e: "时间与空间局部性原理使程序只需把当前用到的部分调入内存即可运行，这是虚拟存储器可行的基础。" },
+        { c: "计网", q: "TCP 建立连接的过程采用（ ）", o: ["一次握手", "两次握手", "三次握手", "四次握手"], a: 2, e: "TCP 建立连接三次握手，释放连接四次挥手。三次握手确认双方收发能力并同步初始序号。" },
+        { c: "计网", q: "在 TCP/IP 体系中，负责将域名解析为 IP 地址的协议是（ ）", o: ["DHCP", "DNS", "FTP", "SMTP"], a: 1, e: "DNS 负责域名与 IP 地址解析；DHCP 动态分配 IP；FTP 传文件；SMTP 发邮件。" },
+        { c: "计网", q: "HTTP 协议默认使用的端口号是（ ）", o: ["21", "25", "80", "443"], a: 2, e: "HTTP 80、HTTPS 443、FTP 21、SMTP 25，都是常考端口号。" },
+        { c: "计网", q: "路由器工作在 OSI 参考模型的（ ）", o: ["物理层", "数据链路层", "网络层", "传输层"], a: 2, e: "路由器按 IP 地址寻址转发，工作在网络层；交换机在数据链路层；集线器在物理层。" },
+        { c: "计网", q: "IP 地址 192.168.1.1 属于（ ）", o: ["A 类地址", "B 类地址", "C 类地址", "D 类地址"], a: 2, e: "首字节：A 类 1~126、B 类 128~191、C 类 192~223、D 类 224~239。192 属 C 类，且 192.168.x.x 是私有地址段。" },
+        { c: "计网", q: "传统以太网采用的介质访问控制方法是（ ）", o: ["CSMA/CD", "纯 ALOHA", "令牌传递", "CDMA"], a: 0, e: "传统总线型半双工以太网用 CSMA/CD：先听后发、边发边检、冲突退避。令牌传递用于令牌环网。" },
+        { c: "计网", q: "下列协议中，提供无连接服务的是（ ）", o: ["TCP", "UDP", "HTTP", "FTP"], a: 1, e: "UDP 无连接、不可靠、开销小；TCP、HTTP、FTP 都面向连接。" },
+        { c: "计网", q: "发送电子邮件通常使用的协议是（ ）", o: ["POP3", "IMAP", "SMTP", "SNMP"], a: 2, e: "SMTP 负责发送邮件；POP3、IMAP 负责接收读取；SNMP 是网络管理协议。" },
+        { c: "计网", q: "TCP 协议实现可靠传输的主要机制不包括（ ）", o: ["确认与重传", "流量控制（滑动窗口）", "加密传输", "拥塞控制"], a: 2, e: "TCP 靠序号、确认、重传、滑动窗口流量控制和拥塞控制实现可靠传输；加密是 TLS 的功能，不是 TCP 本身机制。" },
+        { c: "计网", q: "在 OSI 参考模型中，负责端到端可靠传输的层次是（ ）", o: ["网络层", "传输层", "会话层", "数据链路层"], a: 1, e: "传输层负责端到端（进程到进程）的传输与可靠保证；网络层负责主机到主机的路由；链路层只负责相邻结点间传输。" },
+        { c: "计网", q: "ARP 协议的作用是（ ）", o: ["由域名求 IP 地址", "由 IP 地址求 MAC 地址", "由 MAC 地址求 IP 地址", "动态分配 IP 地址"], a: 1, e: "ARP 在局域网内由目标 IP 地址解析出 MAC 地址；反向的 RARP 由 MAC 求 IP；域名求 IP 是 DNS；动态分配是 DHCP。" }
+      ];
+
+      /* ================= 408：综合应用题（主观） ================= */
+      var CS_SUB = [
+        { c: "数据结构", q: "写出用栈实现中缀表达式「a + b × c − d」求值时，运算符栈的变化过程要点，并说明优先级处理规则。", ref: "参考答案：\n规则：读到操作数直接输出；读到运算符时，弹出栈中优先级不低于它的运算符后再入栈；结束时依次弹出。\n过程要点：读 + 入栈；读 × 时栈顶 + 优先级低于 ×，× 入栈；读 − 时先弹 ×、再弹 +（二者优先级都不低于 −），然后 − 入栈；最后弹出 −。后缀式为 a b c × + d −。" },
+        { c: "数据结构", q: "对关键字序列 (49, 38, 65, 97, 76, 13, 27) 写出第一趟快速排序（以 49 为枢轴）的结果。", ref: "参考答案：\n以 49 为枢轴从两端交替逼近：27 与 49 交换、97 与 13 交换后，序列变为 (27, 38, 13, 49, 76, 97, 65)。\n此时 49 左侧元素都小于 49、右侧都大于 49，第一趟结束，49 的最终位置是第 4 位。" },
+        { c: "计组", q: "某机主存容量 64 KB，Cache 容量 4 KB，块大小 64 B，采用直接映射。求主存地址中标记、行号（Cache 行）、块内地址各占多少位。", ref: "参考答案：\n主存地址共 16 位（64 KB = 2¹⁶）。块内地址 = log₂64 = 6 位。Cache 行数 = 4 KB / 64 B = 64 行，行号 = 6 位。标记 = 16 − 6 − 6 = 4 位。" },
+        { c: "计组", q: "用补码运算计算 5 − 3，并说明结果的符号位与溢出情况（设字长 8 位）。", ref: "参考答案：\n[5]补 = 00000101，[−3]补 = 11111101。相加：00000101 + 11111101 = 00000010（高位进位丢弃），结果为 2，符号位为 0（正数）。\n溢出判断：两加数异号（正 + 负），结果不可能溢出，本题无溢出。" },
+        { c: "操作系统", q: "某系统有 3 个进程共享 9 台打印机（同一时刻一台打印机只给一个进程）。每个进程最多需要 3 台。用银行家算法思想说明该系统是否会死锁。", ref: "参考答案：\n最坏情形下每个进程各占 2 台、共占 6 台，还剩 3 台；任一进程可再获得所需的第 3 台并完成、释放全部资源，其余进程依次完成。\n因为总资源数 9 > 进程数 ×（最大需求 − 1）= 3 × 2 = 6 的临界情形，系统总存在安全序列，不会死锁。" },
+        { c: "操作系统", q: "页面访问序列为 1, 2, 3, 4, 1, 2, 5，物理块数为 3，用 FIFO 算法求缺页次数。", ref: "参考答案：\n依次装入 1、2、3（缺页 3 次）；访问 4，淘汰最早的 1（缺页 4）；访问 1，淘汰 2（缺页 5）；访问 2，淘汰 3（缺页 6）；访问 5，淘汰 4（缺页 7）。\n共缺页 7 次，缺页率 7/7 = 100%（该序列对 FIFO 很不友好）。" },
+        { c: "计网", q: "一个 IP 数据报总长度 4000 B（头部 20 B），要经过 MTU 为 1500 B 的网络，求分片数及每片的数据长度（最后一片除外都要是 8 B 的整数倍）。", ref: "参考答案：\n每片数据上限：MTU 1500 − 头部 20 = 1480 B，且 1480 恰为 8 的整数倍，可直接用。\n原数据 3980 B：3980 ÷ 1480 = 2 片满（1480、1480）余 1020 B。\n共分 3 片，数据长度依次为 1480、1480、1020 B，片偏移分别为 0、185、370。" },
+        { c: "计网", q: "主机 A 用 TCP 向主机 B 发送数据，A 的拥塞窗口 cwnd 从 1 开始（单位：MSS），慢开始阶段每收到确认翻倍。问经过 4 个 RTT 后 cwnd 为多少，并说明慢开始门限的作用。", ref: "参考答案：\n慢开始阶段 cwnd 指数增长：1 → 2 → 4 → 8 → 16，经过 4 个 RTT 后 cwnd = 16 MSS。\n慢开始门限 ssthresh 用来区分慢开始与拥塞避免：cwnd < ssthresh 时指数增长，达到 ssthresh 后改为线性增长，避免过快注入流量引发拥塞。" }
+      ];
+
+      /* ================= 组卷：40 套（2017—2026 × 四科） ================= */
+      function flatPassages(list, chap) {
+        var out = [];
+        list.forEach(function (ps) {
+          ps.items.forEach(function (it) {
+            out.push({ c: chap, p: ps.p, q: it.q, o: it.o, a: it.a, e: it.e });
+          });
+        });
+        return out;
+      }
+      function drawFrom(rng, pool, n, used) {
+        var order = rngShuffle(rng, pool.map(function (_, i) { return i; }));
+        var out = [];
+        for (var k = 0; k < order.length && out.length < n; k++) {
+          var item = pool[order[k]];
+          var key = item.q;
+          if (used[key]) continue;
+          used[key] = 1;
+          out.push(item);
+        }
+        if (out.length < n) {
+          for (var k2 = 0; k2 < pool.length && out.length < n; k2++) {
+            if (out.indexOf(pool[k2]) < 0) out.push(pool[k2]);
+          }
+        }
+        return out;
+      }
+      var QUESTIONS = [];
+      var SETS = {};
+      var qById = {};
+      function addToSet(sid, year, items) {
+        var key = sid + "-" + year;
+        var arr = items.map(function (it) {
+          var q = {
+            id: "q" + QUESTIONS.length, s: sid, year: year,
+            c: it.c, type: it.type || "single",
+            q: it.q, p: it.p || null,
+            o: it.o || null, a: (it.a !== undefined ? it.a : null),
+            e: it.e || "", ref: it.ref || ""
+          };
+          QUESTIONS.push(q);
+          qById[q.id] = q;
+          return q.id;
+        });
+        SETS[key] = arr;
+      }
+      function buildBank() {
+        YEARS.forEach(function (year) {
+          /* 数学一：2017—2020 选择8+填空6+解答9=23；2021—2026 选择10+填空6+解答6=22 */
+          (function () {
+            var rng = mulberry32(hashStr("math-" + year));
+            var used = {};
+            var gens = [];
+            for (var i = 0; i < 44; i++) gens.push(mathGen(rng));
+            var objPool = MATH_CONCEPT.concat(gens);
+            var old = year <= 2020;
+            var sel = drawFrom(rng, objPool, old ? 8 : 10, used);
+            var fill = drawFrom(rng, objPool, 6, used).map(function (it) { var c = Object.assign({}, it); c.type = "fill"; return c; });
+            var sub = drawFrom(rng, MATH_SUB, old ? 9 : 6, used).map(function (it) { var c = Object.assign({}, it); c.type = "sub"; return c; });
+            addToSet("math", year, sel.concat(fill).concat(sub));
+          })();
+          /* 英语一：完形20 + 阅读A 20 + 阅读B 5 + 翻译5 + 写作2 = 52 */
+          (function () {
+            var rng = mulberry32(hashStr("eng-" + year));
+            var used = {};
+            var clozePool = flatPassages(ENG_CLOZE, "词汇").concat(ENG_SENT);
+            var cloze = drawFrom(rng, clozePool, 20, used);
+            var readA = drawFrom(rng, flatPassages(ENG_READ, "阅读"), 20, used);
+            var readB = drawFrom(rng, flatPassages(ENG_B, "阅读"), 5, used);
+            var trans = drawFrom(rng, ENG_TRANS, 5, used).map(function (it) { return { c: "阅读", type: "sub", q: it.q, ref: it.ref }; });
+            var write = drawFrom(rng, ENG_WRITE, 2, used).map(function (it) { return { c: "阅读", type: "sub", q: it.q, ref: it.ref }; });
+            addToSet("eng", year, cloze.concat(readA).concat(readB).concat(trans).concat(write));
+          })();
+          /* 政治：单选16 + 多选17 + 材料分析5 = 38 */
+          (function () {
+            var rng = mulberry32(hashStr("pol-" + year));
+            var used = {};
+            var single = drawFrom(rng, POL_SINGLE, 16, used);
+            var multi = drawFrom(rng, POL_MULTI, 17, used).map(function (it) { var c = Object.assign({}, it); c.type = "multi"; return c; });
+            var sub = drawFrom(rng, POL_SUB, 5, used).map(function (it) { var c = Object.assign({}, it); c.type = "sub"; return c; });
+            addToSet("pol", year, single.concat(multi).concat(sub));
+          })();
+          /* 408：单选40 + 综合应用7 = 47 */
+          (function () {
+            var rng = mulberry32(hashStr("cs-" + year));
+            var used = {};
+            var gens = [];
+            for (var i = 0; i < 34; i++) gens.push(csGen(rng));
+            var pool = CS_CONCEPT.concat(gens);
+            var single = drawFrom(rng, pool, 40, used);
+            var sub = drawFrom(rng, CS_SUB, 7, used).map(function (it) { var c = Object.assign({}, it); c.type = "sub"; return c; });
+            addToSet("cs", year, single.concat(sub));
+          })();
+        });
+      }
+      buildBank();
+      var LETTERS = ["A", "B", "C", "D"];
+      function subjName(id) { return subjById[id] ? subjById[id].name : id; }
+      function typeName(t) { return t === "sub" ? "主观题" : t === "multi" ? "多选题" : t === "fill" ? "填空题" : "单选题"; }
+
+      /* ================= 本地持久化 ================= */
+      var STORE_KEY = "kaoyan-shuati-v2";
+      var INTERVALS = [1, 2, 4, 7, 15, 30];
+      var store = loadStore();
+      function loadStore() {
+        var d = { records: {}, days: {}, goal: 20, events: [] };
+        try {
+          var raw = localStorage.getItem(STORE_KEY);
+          if (!raw) return d;
+          var s = JSON.parse(raw);
+          if (s && typeof s === "object") {
+            if (s.records) d.records = s.records;
+            if (s.days) d.days = s.days;
+            if (Array.isArray(s.events)) d.events = s.events;
+            if (typeof s.goal === "number" && s.goal >= 5 && s.goal <= 200) d.goal = s.goal;
+          }
+        } catch (e) { /* 存储不可用时按空记录运行 */ }
+        return d;
+      }
+      function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* 忽略 */ } }
+      function dayKey(d) {
+        var m = d.getMonth() + 1, day = d.getDate();
+        return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+      }
+      function todayKey() { return dayKey(new Date()); }
+      function addDays(key, n) {
+        var p = key.split("-"), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        d.setDate(d.getDate() + n);
+        return dayKey(d);
+      }
+      function dayRec(key) { return store.days[key] || { done: 0, right: 0 }; }
+      function computeStreak() {
+        var n = 0, d = new Date();
+        if (!dayRec(dayKey(d)).done) d.setDate(d.getDate() - 1);
+        while (dayRec(dayKey(d)).done > 0) { n++; d.setDate(d.getDate() - 1); }
+        return n;
+      }
+      function recOf(qid) { return store.records[qid] || null; }
+      function stats() {
+        var done = 0, att = 0, right = 0, due = 0, weak = [];
+        var tk = todayKey();
+        Object.keys(store.records).forEach(function (qid) {
+          var r = store.records[qid];
+          if (r.t > 0) done++;
+          if (r.obj) { att += r.t; right += r.r; }
+          if (r.due && r.due <= tk) due++;
+          if (r.lastOk === false) weak.push(qid);
+        });
+        return { done: done, att: att, right: right, rate: att ? Math.round(right / att * 100) : null, due: due, weak: weak };
+      }
+      function dueIds() {
+        var tk = todayKey();
+        return Object.keys(store.records).filter(function (qid) {
+          var r = store.records[qid];
+          return r.due && r.due <= tk;
+        }).sort(function (x, y) { return store.records[x].due < store.records[y].due ? -1 : 1; });
+      }
+      function recordAnswer(q, result) {
+        var rec = store.records[q.id] || { t: 0, r: 0, obj: q.type !== "sub" ? 1 : 0, lastOk: null, last: 0, due: null, stage: 0 };
+        rec.t++;
+        rec.last = Date.now();
+        var tk = todayKey();
+        var dr = store.days[tk] || { done: 0, right: 0 };
+        dr.done++;
+        if (q.type !== "sub") {
+          if (result) {
+            rec.r++;
+            dr.right++;
+            if (rec.due && rec.due <= tk) {
+              if (rec.stage >= INTERVALS.length - 1) { rec.due = null; rec.stage = 0; }
+              else { rec.stage++; rec.due = addDays(tk, INTERVALS[rec.stage]); }
+            }
+          } else {
+            rec.stage = 0;
+            rec.due = addDays(tk, INTERVALS[0]);
+          }
+          rec.lastOk = !!result;
+        }
+        store.records[q.id] = rec;
+        store.days[tk] = dr;
+        store.events.unshift({ qid: q.id, ok: q.type === "sub" ? "view" : !!result, ts: Date.now() });
+        if (store.events.length > 300) store.events.length = 300;
+        saveStore();
+      }
+
+      /* ================= 工具 ================= */
+      function $(id) { return document.getElementById(id); }
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+      }
+      function fmtTime(sec) {
+        sec = Math.max(0, Math.round(sec));
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function escapeHtml(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+      function fmtTs(ts) {
+        var d = new Date(ts), now = new Date();
+        var hm = (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+        if (dayKey(d) === dayKey(now)) return "今天 " + hm;
+        var y = new Date(now); y.setDate(y.getDate() - 1);
+        if (dayKey(d) === dayKey(y)) return "昨天 " + hm;
+        return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hm;
+      }
+      var currentTab = "bank";
+      var overlay = null; /* null | years | set | quiz | result */
+      var yearsSubj = null, setSubj = null, setYear = null, setMode = "seq";
+      function showMain() {
+        ["bank", "today", "review", "records"].forEach(function (t) {
+          $("tab-" + t).classList.toggle("hidden", overlay !== null || currentTab !== t);
+        });
+        ["years", "set", "quiz", "result"].forEach(function (v) {
+          $("view-" + v).classList.toggle("hidden", overlay !== v);
+        });
+        $("tabbar").classList.toggle("hidden", overlay !== null);
+        document.querySelectorAll("#tabbar button").forEach(function (b) {
+          b.classList.toggle("on", b.dataset.tab === currentTab);
+        });
+        window.scrollTo(0, 0);
+      }
+      function switchTab(t) {
+        currentTab = t; overlay = null;
+        if (t === "bank") renderBank();
+        if (t === "today") renderToday();
+        if (t === "review") renderReview();
+        if (t === "records") renderRecords();
+        showMain();
+      }
+      document.querySelectorAll("#tabbar button").forEach(function (b) {
+        b.addEventListener("click", function () { switchTab(b.dataset.tab); });
+      });
+
+      /* ================= 题库页 ================= */
+      function subjDone(sid) {
+        var n = 0;
+        QUESTIONS.forEach(function (q) { if (q.s === sid && recOf(q.id)) n++; });
+        return n;
+      }
+      function renderBank() {
+        var st = stats();
+        $("st-done").innerHTML = st.done + "<small>题</small>";
+        $("st-due").innerHTML = st.due + "<small>题</small>";
+        $("st-rate").textContent = st.rate === null ? "—" : st.rate + "%";
+        $("st-weak").innerHTML = st.weak.length + "<small>题</small>";
+        var grid = $("subj-grid");
+        grid.innerHTML = "";
+        SUBJECTS.forEach(function (s) {
+          var done = subjDone(s.id);
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "subj-card";
+          b.innerHTML =
+            '<span class="subj-top"><span class="subj-ico" style="background:' + s.tint + ";color:" + s.color + '">' + s.glyph + '</span><span class="subj-arrow">›</span></span>' +
+            '<div class="subj-name">' + s.name + '</div>' +
+            '<div class="subj-meta">' + s.meta + '</div>' +
+            '<div class="subj-done">已做 <b>' + done + '</b>/' + s.total + ' 题</div>' +
+            '<div class="subj-prog"><div style="width:' + Math.round(done / s.total * 100) + "%;background:" + s.color + '"></div></div>';
+          b.addEventListener("click", function () { openYears(s.id); });
+          grid.appendChild(b);
+        });
+        var rl = $("recent-list");
+        rl.innerHTML = "";
+        if (!store.events.length) {
+          rl.innerHTML = '<div class="empty-card"><span class="empty-ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8L19 7.5V21a.5.5 0 0 1-.5.5h-12A.5.5 0 0 1 6 21z"/><path d="M13.5 2.5v5.5H19M9 12.5h6M9 16.5h6"/></svg></span><p>第一条学习记录，从你提交答案开始。<br />每题的上次结果都会留在这里。</p></div>';
+        } else {
+          store.events.slice(0, 5).forEach(function (ev) { rl.appendChild(recItem(ev)); });
+        }
+      }
+      function badgeFor(ev) {
+        if (ev.ok === "view") return '<span class="badge view">已看答案</span>';
+        return ev.ok ? '<span class="badge ok">✓ 正确</span>' : '<span class="badge bad">✗ 错误</span>';
+      }
+      function recItem(ev) {
+        var q = qById[ev.qid];
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "rec-item";
+        if (!q) { b.style.display = "none"; return b; }
+        b.innerHTML = '<span class="r-main"><span class="r-stem">' + q.q + '</span>' +
+          '<span class="r-meta" style="display:block">' + subjName(q.s) + " · " + q.year + " 年 · " + escapeHtml(q.c) + " · " + fmtTs(ev.ts) + "</span></span>" + badgeFor(ev);
+        b.addEventListener("click", function () { startRun("single", [q.id]); });
+        return b;
+      }
+      $("btn-all-records").addEventListener("click", function () { switchTab("records"); });
+
+      /* ================= 今日页 ================= */
+      var todaySubj = "all", todayChap = "all";
+      function dailyIds() {
+        var rng = mulberry32(hashStr("daily-" + todayKey()));
+        var all = rngShuffle(rng, QUESTIONS.map(function (q) { return q.id; }));
+        var unseen = all.filter(function (id) { return !recOf(id); });
+        var pick = unseen.slice(0, 5);
+        if (pick.length < 5) pick = pick.concat(all.filter(function (id) { return pick.indexOf(id) < 0; }).slice(0, 5 - pick.length));
+        return pick;
+      }
+      function renderToday() {
+        var td = dayRec(todayKey());
+        var streak = computeStreak();
+        $("goal-done").textContent = td.done;
+        $("goal-target").textContent = store.goal;
+        $("goal-val").textContent = store.goal + " 题";
+        $("goal-bar-fill").style.width = Math.min(100, Math.round(td.done / store.goal * 100)) + "%";
+        $("goal-done-tip").textContent = td.done >= store.goal ? "今日目标已达成 🎉" : (td.done > 0 ? "还差 " + (store.goal - td.done) + " 题" : "");
+        $("streak-line").textContent = streak > 0 ? "🔥 连续打卡 " + streak + " 天，今天也要稳住" : "今天刷第一题，开启连续打卡";
+        $("daily-date").textContent = todayKey().replace(/-/g, "/");
+        var unseen = QUESTIONS.filter(function (q) { return !recOf(q.id); }).length;
+        $("daily-meta").textContent = unseen > 0 ? "还有 " + unseen + " 道题从没做过，今日精选 5 道" : "题库已全部刷过，今日从全库精选 5 道";
+        var st = stats();
+        $("quick-wrong-meta").textContent = st.weak.length ? st.weak.length + " 道待巩固题目可以重练" : "暂无错题，继续保持";
+        renderTodayChips();
+      }
+      function renderTodayChips() {
+        var sr = $("today-subj-row"), cr = $("today-chap-row");
+        sr.innerHTML = ""; cr.innerHTML = "";
+        [{ id: "all", name: "全部科目" }].concat(SUBJECTS).forEach(function (s) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "chap";
+          b.setAttribute("aria-pressed", todaySubj === s.id ? "true" : "false");
+          if (todaySubj === s.id) { b.style.borderColor = "var(--green)"; b.style.background = "var(--green-soft)"; }
+          b.textContent = s.name;
+          b.addEventListener("click", function () { todaySubj = s.id; todayChap = "all"; renderTodayChips(); });
+          sr.appendChild(b);
+        });
+        if (todaySubj === "all") { cr.innerHTML = '<span style="color:var(--muted);font-size:13.5px">全部科目混合，按题库顺序刷。</span>'; return; }
+        var s = subjById[todaySubj];
+        [{ id: "all", name: "全部章节" }].concat(s.chapters.map(function (c) { return { id: c, name: c }; })).forEach(function (ch) {
+          var cnt = QUESTIONS.filter(function (q) { return q.s === todaySubj && (ch.id === "all" || q.c === ch.id); }).length;
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "chap";
+          if (todayChap === ch.id) { b.style.borderColor = "var(--green)"; b.style.background = "var(--green-soft)"; }
+          b.innerHTML = escapeHtml(ch.name) + "<small>" + cnt + "</small>";
+          b.addEventListener("click", function () { todayChap = ch.id; renderTodayChips(); });
+          cr.appendChild(b);
+        });
+      }
+      $("goal-minus").addEventListener("click", function () { store.goal = Math.max(5, store.goal - 5); saveStore(); renderToday(); });
+      $("goal-plus").addEventListener("click", function () { store.goal = Math.min(100, store.goal + 5); saveStore(); renderToday(); });
+      $("btn-daily").addEventListener("click", function () { startRun("seq", dailyIds()); });
+      document.querySelectorAll("[data-quick]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var mode = b.dataset.quick;
+          var allIds = QUESTIONS.map(function (q) { return q.id; });
+          if (mode === "seq") startRun("seq", allIds);
+          else startRun(mode, shuffle(allIds.filter(function (id) { return qById[id].type !== "sub"; })).slice(0, 10));
+        });
+      });
+      $("btn-quick-wrong").addEventListener("click", function () {
+        var st = stats();
+        if (st.weak.length) startRun("wrong", st.weak.slice());
+      });
+      $("btn-chap-start").addEventListener("click", function () {
+        var ids = QUESTIONS.filter(function (q) {
+          if (todaySubj !== "all" && q.s !== todaySubj) return false;
+          if (todaySubj !== "all" && todayChap !== "all" && q.c !== todayChap) return false;
+          return true;
+        }).map(function (q) { return q.id; });
+        if (ids.length) startRun("seq", ids);
+      });
+
+      /* ================= 复习页 ================= */
+      function listItem(qid, extra) {
+        var q = qById[qid];
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "rec-item";
+        var rec = recOf(qid);
+        var lastTxt = rec && rec.lastOk === false ? "上次答错" : rec && rec.lastOk === true ? "上次答对" : "已看参考答案";
+        var badgeCls = rec && rec.lastOk === false ? "bad" : rec && rec.lastOk === true ? "ok" : "view";
+        b.innerHTML = '<span class="r-main"><span class="r-stem">' + q.q + '</span>' +
+          '<span class="r-meta" style="display:block">' + subjName(q.s) + " · " + q.year + " 年 · " + escapeHtml(q.c) + (extra ? " · " + extra : "") + '</span></span>' +
+          '<span class="badge ' + badgeCls + '">' + lastTxt + "</span>";
+        b.addEventListener("click", function () { startRun("single", [qid]); });
+        return b;
+      }
+      function renderReview() {
+        var due = dueIds();
+        var st = stats();
+        $("due-summary").textContent = due.length ? "今天有 " + due.length + " 道题到期，该复习了" : "今天没有到期题目";
+        $("btn-start-due").disabled = due.length === 0;
+        var dl = $("due-list");
+        dl.innerHTML = "";
+        due.slice(0, 30).forEach(function (qid) {
+          var r = recOf(qid);
+          dl.appendChild(listItem(qid, "到期日 " + (r.due || "") + " · 第 " + (r.stage + 1) + " 轮"));
+        });
+        if (due.length > 30) dl.innerHTML += '<p class="hint" style="margin-top:10px">还有 ' + (due.length - 30) + " 道到期题，开始复习后会全部包含。</p>";
+        $("weak-hint").textContent = st.weak.length ? "共 " + st.weak.length + " 道题上次答错（含多选未全对），答对一次即可移出清单，并进入间隔复习。" : "暂时没有待巩固的题目，继续保持。";
+        $("btn-start-weak").disabled = st.weak.length === 0;
+        var wl = $("weak-list");
+        wl.innerHTML = "";
+        st.weak.slice(0, 30).forEach(function (qid) { wl.appendChild(listItem(qid, "")); });
+        if (st.weak.length > 30) wl.innerHTML += '<p class="hint" style="margin-top:10px">还有 ' + (st.weak.length - 30) + " 道，重练时会全部包含。</p>";
+      }
+      $("btn-start-due").addEventListener("click", function () { var d = dueIds(); if (d.length) startRun("wrong", d); });
+      $("btn-start-weak").addEventListener("click", function () { var st = stats(); if (st.weak.length) startRun("wrong", st.weak.slice()); });
+
+      /* ================= 记录页 ================= */
+      function renderRecords() {
+        var st = stats();
+        $("rc-done").innerHTML = st.done + "<small>题</small>";
+        $("rc-obj").innerHTML = st.att + "<small>次</small>";
+        $("rc-rate").textContent = st.rate === null ? "—" : st.rate + "%";
+        $("rc-streak").innerHTML = computeStreak() + "<small>天</small>";
+        var sr = $("subj-rates");
+        sr.innerHTML = "";
+        SUBJECTS.forEach(function (s) {
+          var att = 0, right = 0, doneN = 0;
+          QUESTIONS.forEach(function (q) {
+            if (q.s !== s.id) return;
+            var r = recOf(q.id);
+            if (!r) return;
+            doneN++;
+            if (r.obj) { att += r.t; right += r.r; }
+          });
+          var rate = att ? Math.round(right / att * 100) : null;
+          var div = document.createElement("div");
+          div.className = "subj-rate";
+          div.innerHTML = '<div class="sr-top"><b>' + s.name + "</b><span>已做 " + doneN + "/" + s.total + " · 客观正确率 " + (rate === null ? "—" : rate + "%") + '</span></div>' +
+            '<div class="bar"><div style="width:' + (rate === null ? 0 : rate) + "%;background:" + s.color + '"></div></div>';
+          sr.appendChild(div);
+        });
+        $("records-count").textContent = store.events.length ? "最近 " + Math.min(store.events.length, 100) + " 条" : "";
+        var rl = $("records-list");
+        rl.innerHTML = "";
+        if (!store.events.length) {
+          rl.innerHTML = '<div class="empty-card"><span class="empty-ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8L19 7.5V21a.5.5 0 0 1-.5.5h-12A.5.5 0 0 1 6 21z"/><path d="M13.5 2.5v5.5H19M9 12.5h6M9 16.5h6"/></svg></span><p>还没有做题记录。<br />去题库挑一套卷子，提交第一道题的答案，记录就会出现在这里。</p></div>';
+        } else {
+          store.events.slice(0, 100).forEach(function (ev) { rl.appendChild(recItem(ev)); });
+        }
+      }
+
+      /* ================= 年份列表 / 套题 ================= */
+      var yearsChap = "all";
+      function openYears(sid) {
+        yearsSubj = sid; yearsChap = "all";
+        overlay = "years";
+        var s = subjById[sid];
+        $("years-title").textContent = s.name + " · 历年套题";
+        $("years-meta").textContent = s.meta + " · 共 10 套 " + s.total + " 题（按对应年份真题题型结构编写的练习题）";
+        var list = $("years-list");
+        list.innerHTML = "";
+        YEARS.forEach(function (y) {
+          var ids = SETS[sid + "-" + y];
+          var done = ids.filter(function (id) { return recOf(id); }).length;
+          var objN = ids.filter(function (id) { return qById[id].type !== "sub"; }).length;
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "year-item";
+          b.innerHTML = '<span style="flex:1;min-width:0"><span class="y-year">' + y + ' 年</span><span class="y-meta">' + ids.length + " 题 · 客观 " + objN + " · 主观 " + (ids.length - objN) + '</span></span>' +
+            '<span class="y-prog"><span>已做 ' + done + "/" + ids.length + '</span><span class="bar" style="display:block"><span style="display:block;height:100%;width:' + Math.round(done / ids.length * 100) + "%;background:" + s.color + '"></span></span></span>' +
+            '<span class="y-arrow">›</span>';
+          b.addEventListener("click", function () { openSet(sid, y); });
+          list.appendChild(b);
+        });
+        renderYearsChaps();
+        showMain();
+      }
+      function renderYearsChaps() {
+        var row = $("years-chap-row");
+        row.innerHTML = "";
+        var s = subjById[yearsSubj];
+        [{ id: "all", name: "全部章节" }].concat(s.chapters.map(function (c) { return { id: c, name: c }; })).forEach(function (ch) {
+          var cnt = QUESTIONS.filter(function (q) { return q.s === yearsSubj && (ch.id === "all" || q.c === ch.id); }).length;
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "chap";
+          if (yearsChap === ch.id) { b.style.borderColor = s.color; b.style.background = s.tint; }
+          b.innerHTML = escapeHtml(ch.name) + "<small>" + cnt + "</small>";
+          b.addEventListener("click", function () { yearsChap = ch.id; renderYearsChaps(); });
+          row.appendChild(b);
+        });
+      }
+      $("btn-years-back").addEventListener("click", function () { overlay = null; renderBank(); showMain(); });
+      $("btn-years-chap-start").addEventListener("click", function () {
+        var ids = QUESTIONS.filter(function (q) { return q.s === yearsSubj && (yearsChap === "all" || q.c === yearsChap); }).map(function (q) { return q.id; });
+        if (ids.length) startRun("seq", ids);
+      });
+      function openSet(sid, year) {
+        setSubj = sid; setYear = year; setMode = "seq";
+        overlay = "set";
+        var ids = SETS[sid + "-" + year];
+        var comp = {};
+        ids.forEach(function (id) { var t = qById[id].type; comp[t] = (comp[t] || 0) + 1; });
+        $("set-title").textContent = year + " 年 · " + subjName(sid);
+        $("set-comp").innerHTML = Object.keys(comp).map(function (t) {
+          return '<span class="comp-chip">' + typeName(t) + " " + comp[t] + " 题</span>";
+        }).join("");
+        var done = ids.filter(function (id) { return recOf(id); }).length;
+        $("set-progress").textContent = "本套共 " + ids.length + " 题，已做 " + done + " 题。题目按 " + year + " 年该科真题的题型结构与常考知识点编写，非真题原文。";
+        document.querySelectorAll("#set-mode-grid .mode").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.dataset.mode === "seq" ? "true" : "false");
+        });
+        showMain();
+      }
+      $("btn-set-back").addEventListener("click", function () { openYears(setSubj); });
+      document.querySelectorAll("#set-mode-grid .mode").forEach(function (b) {
+        b.addEventListener("click", function () {
+          setMode = b.dataset.mode;
+          document.querySelectorAll("#set-mode-grid .mode").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        });
+      });
+      $("btn-set-start").addEventListener("click", function () {
+        var ids = SETS[setSubj + "-" + setYear];
+        if (setMode === "seq") startRun("seq", ids.slice());
+        else {
+          var obj = ids.filter(function (id) { return qById[id].type !== "sub"; });
+          startRun(setMode, shuffle(obj).slice(0, Math.min(10, obj.length)));
+        }
+      });
+
+      /* ================= 答题引擎 ================= */
+      var run = null;
+      var timerInt = null;
+      function startRun(mode, ids) {
+        if (!ids || !ids.length) return;
+        run = {
+          ids: ids.slice(), pos: 0, answers: {}, picks: {}, recorded: {},
+          mode: mode, limit: mode === "timed" ? ids.length * 60 : 0,
+          startedAt: Date.now(), finished: false
+        };
+        overlay = "quiz";
+        showMain();
+        startTimer();
+        renderQuestion();
+      }
+      function startTimer() { stopTimer(); timerInt = setInterval(tickTimer, 500); tickTimer(); }
+      function stopTimer() { if (timerInt) { clearInterval(timerInt); timerInt = null; } }
+      function elapsedSec() { return run ? (Date.now() - run.startedAt) / 1000 : 0; }
+      function tickTimer() {
+        if (!run || run.finished) return;
+        var el = $("q-timer");
+        if (run.mode === "timed") {
+          var left = run.limit - elapsedSec();
+          el.textContent = "剩 " + fmtTime(left);
+          el.classList.toggle("low", left <= 60);
+          if (left <= 0) finishRun();
+        } else {
+          el.textContent = fmtTime(elapsedSec());
+          el.classList.remove("low");
+        }
+      }
+      function currentQ() { return qById[run.ids[run.pos]]; }
+      function gradeOf(q) {
+        var ans = run.answers[q.id];
+        if (ans === undefined) return null;
+        if (q.type === "sub") return "view";
+        if (q.type === "multi") {
+          var pick = (ans || []).slice().sort().join(",");
+          var corr = q.a.slice().sort().join(",");
+          return pick === corr;
+        }
+        return ans === q.a;
+      }
+      function renderQuestion() {
+        var q = currentQ();
+        var s = subjById[q.s];
+        var total = run.ids.length;
+        $("q-count").textContent = "第 " + (run.pos + 1) + " / " + total + " 题";
+        var subjTag = $("q-subj");
+        subjTag.textContent = subjName(q.s) + " · " + q.year;
+        subjTag.style.background = s.tint;
+        subjTag.style.color = s.color;
+        $("q-kp").textContent = q.c + " · " + typeName(q.type);
+        $("q-progress").style.width = (run.pos / total * 100) + "%";
+        $("q-progress").style.background = s.color;
+        var pas = $("q-passage");
+        if (q.p) { pas.textContent = q.p; pas.classList.remove("hidden"); }
+        else { pas.classList.add("hidden"); pas.textContent = ""; }
+        $("q-stem").innerHTML = q.q;
+        var graded = run.answers[q.id] !== undefined;
+        var opts = $("q-opts");
+        opts.innerHTML = "";
+        $("btn-confirm").classList.add("hidden");
+        $("q-sub-area").classList.add("hidden");
+        if (q.type === "sub") {
+          $("q-sub-area").classList.remove("hidden");
+          var viewed = graded;
+          $("btn-show-ref").classList.toggle("hidden", viewed);
+          $("q-refbox").classList.toggle("hidden", !viewed);
+          if (viewed) $("q-ref-text").textContent = q.ref;
+        } else {
+          var picks = run.picks[q.id] || [];
+          q.o.forEach(function (text, i) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "opt";
+            b.innerHTML = '<span class="letter">' + LETTERS[i] + '</span><span>' + text + "</span>";
+            if (graded) {
+              b.disabled = true;
+              var isCorrectOpt = q.type === "multi" ? q.a.indexOf(i) >= 0 : i === q.a;
+              var wasPicked = q.type === "multi" ? (run.answers[q.id] || []).indexOf(i) >= 0 : run.answers[q.id] === i;
+              if (isCorrectOpt) b.classList.add("correct");
+              else if (wasPicked) b.classList.add("wrong");
+            } else if (q.type === "multi" && picks.indexOf(i) >= 0) {
+              b.classList.add("picked");
+            }
+            b.addEventListener("click", function () {
+              if (q.type === "multi") togglePick(i);
+              else pickAnswer(i);
+            });
+            opts.appendChild(b);
+          });
+          if (q.type === "multi" && !graded) {
+            var cf = $("btn-confirm");
+            cf.classList.remove("hidden");
+            cf.disabled = picks.length === 0;
+            cf.textContent = "确认答案（多选，已选 " + picks.length + " 项）";
+          }
+        }
+        var exp = $("q-explain");
+        if (graded && q.type !== "sub") {
+          exp.classList.remove("hidden");
+          var ok = gradeOf(q);
+          var v = $("q-verdict");
+          if (q.type === "multi") {
+            v.textContent = ok ? "✓ 回答正确" : "✗ 回答错误，正确答案是 " + q.a.map(function (i) { return LETTERS[i]; }).join("、");
+          } else {
+            v.textContent = ok ? "✓ 回答正确" : "✗ 回答错误，正确答案是 " + LETTERS[q.a];
+          }
+          v.className = "verdict " + (ok ? "ok" : "bad");
+          $("q-exp-text").innerHTML = q.e;
+          $("q-kp-line").textContent = "知识点：" + subjName(q.s) + " · " + q.c + " · " + q.year + " 年卷";
+        } else {
+          exp.classList.add("hidden");
+        }
+        $("btn-prev").disabled = run.pos === 0;
+        var next = $("btn-next");
+        var isLast = run.pos === total - 1;
+        next.textContent = isLast ? "交卷看结果" : "下一题 ›";
+        next.classList.toggle("finish", isLast);
+        renderSheet();
+        tickTimer();
+      }
+      function doRecord(q, result) {
+        if (run.recorded[q.id]) return;
+        run.recorded[q.id] = 1;
+        recordAnswer(q, result);
+      }
+      function pickAnswer(i) {
+        var q = currentQ();
+        if (run.answers[q.id] !== undefined) return;
+        run.answers[q.id] = i;
+        doRecord(q, i === q.a);
+        renderQuestion();
+      }
+      function togglePick(i) {
+        var q = currentQ();
+        if (run.answers[q.id] !== undefined) return;
+        var picks = (run.picks[q.id] || []).slice();
+        var ix = picks.indexOf(i);
+        if (ix >= 0) picks.splice(ix, 1); else picks.push(i);
+        run.picks[q.id] = picks;
+        renderQuestion();
+      }
+      $("btn-confirm").addEventListener("click", function () {
+        var q = currentQ();
+        if (q.type !== "multi" || run.answers[q.id] !== undefined) return;
+        var picks = (run.picks[q.id] || []).slice();
+        if (!picks.length) return;
+        run.answers[q.id] = picks;
+        doRecord(q, gradeOf(q) === true);
+        renderQuestion();
+      });
+      $("btn-show-ref").addEventListener("click", function () {
+        var q = currentQ();
+        if (run.answers[q.id] === undefined) {
+          run.answers[q.id] = "view";
+          doRecord(q, "view");
+        }
+        renderQuestion();
+      });
+      function renderSheet() {
+        var g = $("sheet-grid");
+        g.innerHTML = "";
+        var total = run.ids.length;
+        var from = 0, to = total;
+        if (total > 80) {
+          from = Math.max(0, Math.min(run.pos - 25, total - 60));
+          to = Math.min(total, from + 60);
+        }
+        for (var idx = from; idx < to; idx++) {
+          (function (idx) {
+            var qid = run.ids[idx];
+            var q = qById[qid];
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = idx + 1;
+            var gr = gradeOf(q);
+            if (gr === true) b.classList.add("right");
+            else if (gr === false) b.classList.add("missed");
+            else if (gr === "view") b.classList.add("seen");
+            if (idx === run.pos) b.classList.add("now");
+            b.setAttribute("aria-label", "跳到第 " + (idx + 1) + " 题");
+            b.addEventListener("click", function () { run.pos = idx; renderQuestion(); });
+            g.appendChild(b);
+          })(idx);
+        }
+        if (total > 80) {
+          var note = document.createElement("span");
+          note.style.cssText = "font-size:12.5px;color:var(--muted);align-self:center";
+          note.textContent = "答题卡显示当前题附近 60 题，共 " + total + " 题";
+          g.appendChild(note);
+        }
+      }
+      $("btn-prev").addEventListener("click", function () { if (run.pos > 0) { run.pos--; renderQuestion(); } });
+      $("btn-next").addEventListener("click", function () {
+        if (run.pos < run.ids.length - 1) { run.pos++; renderQuestion(); }
+        else finishRun();
+      });
+      $("btn-quit").addEventListener("click", function () {
+        stopTimer(); run = null; overlay = null;
+        renderBank(); showMain();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (!run || overlay !== "quiz") return;
+        var q = currentQ();
+        if (q.type === "single" || q.type === "fill") {
+          var idx = LETTERS.indexOf(ev.key.toUpperCase());
+          if (idx >= 0 && idx < q.o.length) { pickAnswer(idx); return; }
+          if (ev.key >= "1" && ev.key <= "4") { pickAnswer(Number(ev.key) - 1); return; }
+        }
+        if (ev.key === "Enter" && !(ev.target && ev.target.tagName === "BUTTON")) $("btn-next").click();
+      });
+
+      /* ================= 交卷 / 结果 ================= */
+      function finishRun() {
+        if (!run || run.finished) return;
+        run.finished = true;
+        stopTimer();
+        var used = elapsedSec();
+        var objTotal = 0, right = 0, wrongIds = [];
+        run.ids.forEach(function (qid) {
+          var q = qById[qid];
+          if (q.type === "sub") return;
+          objTotal++;
+          if (gradeOf(q) === true) right++;
+          else wrongIds.push(qid);
+        });
+        var score = objTotal ? Math.round(right / objTotal * 100) : null;
+        $("ring-score").textContent = score === null ? "—" : score;
+        var arc = $("ring-arc");
+        arc.style.strokeDashoffset = (339.3 * (1 - (score || 0) / 100)).toFixed(1);
+        arc.style.stroke = score === null ? "var(--green)" : score >= 80 ? "var(--ok)" : score >= 60 ? "var(--gold)" : "var(--green)";
+        $("result-praise").textContent =
+          score === null ? "主观题已看完，对照参考答案自查。" :
+          score === 100 ? "客观题全对！这一组稳了。" :
+          score >= 80 ? "状态不错，错题再过一遍就更稳。" :
+          score >= 60 ? "过半了，把解析看透，错题会进待巩固清单。" :
+          "别慌，先看解析找薄弱知识点，再重练错题。";
+        $("rn-right").textContent = right;
+        $("rn-wrong").textContent = objTotal - right;
+        $("rn-time").textContent = fmtTime(used);
+        $("btn-retry-wrong").disabled = wrongIds.length === 0;
+        $("btn-retry-wrong").dataset.ids = wrongIds.join(",");
+        var list = $("review-list");
+        list.innerHTML = "";
+        run.ids.forEach(function (qid, idx) { list.appendChild(reviewItem(qById[qid], idx + 1)); });
+        overlay = "result";
+        showMain();
+      }
+      function reviewItem(q, num) {
+        var div = document.createElement("div");
+        div.className = "review-item";
+        var gr = gradeOf(q);
+        var s = subjById[q.s];
+        var badge, ansLine;
+        if (q.type === "sub") {
+          badge = gr === "view" ? '<span class="badge view">已看答案</span>' : '<span class="badge skip">未查看</span>';
+          ansLine = "";
+        } else if (gr === null) {
+          badge = '<span class="badge skip">未作答</span>';
+          ansLine = '正确答案：<span class="right-ans">' + (q.type === "multi" ? q.a.map(function (i) { return LETTERS[i] + ". " + q.o[i]; }).join("；") : LETTERS[q.a] + ". " + q.o[q.a]) + "</span>";
+        } else if (gr === true) {
+          badge = '<span class="badge ok">✓ 正确</span>';
+          ansLine = '你的答案：<span class="right-ans">' + (q.type === "multi" ? run.answers[q.id].map(function (i) { return LETTERS[i]; }).join("、") : LETTERS[run.answers[q.id]]) + "</span>";
+        } else {
+          badge = '<span class="badge bad">✗ 错误</span>';
+          var mine = q.type === "multi" ? (run.answers[q.id] || []).map(function (i) { return LETTERS[i] + ". " + q.o[i]; }).join("；") : LETTERS[run.answers[q.id]] + ". " + q.o[run.answers[q.id]];
+          var right = q.type === "multi" ? q.a.map(function (i) { return LETTERS[i] + ". " + q.o[i]; }).join("；") : LETTERS[q.a] + ". " + q.o[q.a];
+          ansLine = '你的答案：<span class="mine-bad">' + mine + '</span>　正确答案：<span class="right-ans">' + right + "</span>";
+        }
+        div.innerHTML =
+          '<div class="r-head"><b>第 ' + num + " 题</b>" + badge +
+          '<span class="tag subj-tag" style="background:' + s.tint + ";color:" + s.color + '">' + subjName(q.s) + " · " + q.year + "</span>" +
+          '<span class="tag">' + escapeHtml(q.c) + " · " + typeName(q.type) + "</span></div>" +
+          (q.p ? '<div class="passage">' + escapeHtml(q.p) + "</div>" : "") +
+          '<div class="r-stem">' + q.q + "</div>" +
+          (ansLine ? '<div class="r-ans">' + ansLine + "</div>" : "") +
+          (q.type === "sub" ? '<div class="r-exp">参考答案：' + escapeHtml(q.ref) + "</div>" : '<div class="r-exp">解析：' + q.e + "</div>");
+        return div;
+      }
+      $("btn-again").addEventListener("click", function () {
+        if (!run) return;
+        var mode = run.mode, ids = run.ids.slice();
+        if (mode === "rand" || mode === "timed") ids = shuffle(ids);
+        startRun(mode === "single" ? "seq" : mode, ids);
+      });
+      $("btn-retry-wrong").addEventListener("click", function () {
+        var ids = this.dataset.ids ? this.dataset.ids.split(",").filter(Boolean) : [];
+        if (ids.length) startRun("wrong", ids);
+      });
+      $("btn-result-home").addEventListener("click", function () {
+        run = null; overlay = null; currentTab = "bank";
+        renderBank(); showMain();
+      });
+
+      /* ================= 初始化 ================= */
+      renderBank();
+      showMain();
+    </script>
+  </body>
+</html>
